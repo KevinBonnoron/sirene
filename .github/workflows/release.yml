@@ -1,14 +1,7 @@
 name: Release
 
-# Everything that publishes, and nothing that checks. The checks are the CI
-# workflow, and the branch ruleset is what makes them binding: nothing reaches
-# main without passing them, so rechecking here would only reconfirm a known
-# result. A push to main publishes the Docker images and the docs; a tag also
-# ships the CLI and desktop builds as a GitHub release.
 on:
   push:
-    branches:
-      - main
     tags:
       - 'v*'
   workflow_dispatch:
@@ -25,20 +18,40 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  # The ruleset guards the main branch, and a tag is not a branch: anything can
-  # be tagged, including a commit that never passed a check. Asking whether the
-  # revision reached main is what says it was checked.
   guard:
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    outputs:
+      latest: ${{ steps.target.outputs.latest }}
+      version: ${{ steps.target.outputs.version }}
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           fetch-depth: 0
-      - name: Refuse a revision that never reached main
+          persist-credentials: false
+      - id: target
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
-          git fetch --no-tags origin main
+          set -euo pipefail
+          if [[ "$GITHUB_REF_TYPE" != tag || ! "$GITHUB_REF_NAME" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "::error::Select a vX.Y.Z release tag"
+            exit 1
+          fi
           git merge-base --is-ancestor "$GITHUB_SHA" origin/main ||
-            { echo "::error::$GITHUB_SHA is not on main; only what reached main may be released"; exit 1; }
+            { echo "::error::$GITHUB_SHA is not on main"; exit 1; }
+          version="$(tr -d '[:space:]' < VERSION)"
+          if [[ "$GITHUB_REF_NAME" != "v$version" ]]; then
+            echo "::error::Tag $GITHUB_REF_NAME does not match VERSION $version"
+            exit 1
+          fi
+          if ! gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1; then
+            gh release create "$GITHUB_REF_NAME" --verify-tag --generate-notes --title "$GITHUB_REF_NAME"
+          fi
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          latest="$(gh release view --json tagName --jq .tagName)"
+          echo "latest=$([[ "$latest" == "$GITHUB_REF_NAME" ]] && echo true || echo false)" >> "$GITHUB_OUTPUT"
 
   docker:
     needs: guard
@@ -59,16 +72,12 @@ jobs:
         uses: docker/metadata-action@c299e40c65443455700f0fdfc63efafe5b349051 # v5
         with:
           images: ${{ env.REGISTRY }}/${{ github.repository }}
+          flavor: latest=false
           tags: |
-            type=raw,value=latest,enable={{is_default_branch}}
+            type=raw,value=latest,enable=${{ needs.guard.outputs.latest }}
             type=semver,pattern={{version}}
-            type=semver,pattern={{major}}.{{minor}}
+            type=semver,pattern={{major}}.{{minor}},enable=${{ needs.guard.outputs.latest }}
             type=sha
-      # /api/version reports this; a tag v1.2.3 becomes 1.2.3, a push to main
-      # the short commit, matching what the desktop build embeds.
-      - id: version
-        run: |
-          if [ "${GITHUB_REF_TYPE}" = "tag" ]; then echo "value=${GITHUB_REF_NAME#v}" >> "$GITHUB_OUTPUT"; else echo "value=${GITHUB_SHA::7}" >> "$GITHUB_OUTPUT"; fi
       - uses: docker/build-push-action@10e90e3645eae34f1e60eeb005ba3a3d33f178e8 # v6
         with:
           context: .
@@ -77,12 +86,10 @@ jobs:
           tags: ${{ steps.meta.outputs.tags }}
           labels: ${{ steps.meta.outputs.labels }}
           platforms: linux/amd64,linux/arm64
-          build-args: VERSION=${{ steps.version.outputs.value }}
+          build-args: VERSION=${{ needs.guard.outputs.version }}
           cache-from: type=gha,scope=server
           cache-to: type=gha,mode=max,scope=server
 
-  # Heavy image, rebuilt on main only when its inputs changed; a tag or a
-  # manual dispatch always rebuilds it.
   docker-inference:
     needs: guard
     runs-on: ubuntu-latest
@@ -98,34 +105,22 @@ jobs:
             tag: cuda
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
-      - uses: dorny/paths-filter@ceb8a2b8f2d89434be7ff52d3de7ec3738c5cc9d # v4.0.3
-        id: changes
-        with:
-          filters: |
-            inference:
-              - 'apps/inference/**'
-              - 'docker/Dockerfile.inference'
-      - id: gate
-        run: echo "build=${{ steps.changes.outputs.inference == 'true' || github.ref_type == 'tag' || github.event_name == 'workflow_dispatch' }}" >> "$GITHUB_OUTPUT"
-      - if: steps.gate.outputs.build == 'true'
-        uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
-      - if: steps.gate.outputs.build == 'true'
-        uses: docker/login-action@c94ce9fb468520275223c153574b00df6fe4bcc9 # v3
+      - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+      - uses: docker/login-action@c94ce9fb468520275223c153574b00df6fe4bcc9 # v3
         with:
           registry: ${{ env.REGISTRY }}
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
-      - if: steps.gate.outputs.build == 'true'
-        id: meta
+      - id: meta
         uses: docker/metadata-action@c299e40c65443455700f0fdfc63efafe5b349051 # v5
         with:
           images: ${{ env.REGISTRY }}/${{ github.repository_owner }}/sirene-inference
           tags: |
-            type=raw,value=${{ matrix.tag }},enable={{is_default_branch}}
+            type=raw,value=${{ matrix.tag }},enable=${{ needs.guard.outputs.latest }}
             type=semver,pattern={{version}},suffix=-${{ matrix.variant }}
             type=sha,suffix=-${{ matrix.variant }}
-      - if: steps.gate.outputs.build == 'true'
-        uses: docker/build-push-action@10e90e3645eae34f1e60eeb005ba3a3d33f178e8 # v6
+          flavor: latest=false
+      - uses: docker/build-push-action@10e90e3645eae34f1e60eeb005ba3a3d33f178e8 # v6
         with:
           context: .
           file: ./docker/Dockerfile.inference
@@ -139,6 +134,7 @@ jobs:
 
   docs:
     needs: guard
+    if: needs.guard.outputs.latest == 'true'
     runs-on: ubuntu-latest
     environment:
       name: github-pages
@@ -163,13 +159,10 @@ jobs:
       - id: deployment
         uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
 
-  # Everything below only runs for a tag: it is what becomes the GitHub release.
-
   # Bun cross-compiles every target from one host, so a single job produces all
   # five binaries.
   cli:
     needs: guard
-    if: github.ref_type == 'tag'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
@@ -195,7 +188,6 @@ jobs:
 
   client:
     needs: guard
-    if: github.ref_type == 'tag'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
@@ -267,17 +259,18 @@ jobs:
           pattern: '{cli-dist,desktop-*}'
           path: artifacts
           merge-multiple: true
-      - uses: softprops/action-gh-release@efb35369e0ad2afab669f228072c1b0d510eae64 # v3.0.3
-        with:
-          files: artifacts/*
-          generate_release_notes: true
+      - name: Attach binaries without replacing the release notes
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release upload "$GITHUB_REF_NAME" artifacts/* --repo "$GITHUB_REPOSITORY" --clobber
 
-  # The flake fetches release assets by hash, so every release rewrites them.
   update-flake:
-    needs: release
+    needs: [guard, release]
+    if: needs.guard.outputs.latest == 'true'
     runs-on: ubuntu-latest
     permissions:
       contents: write
+      pull-requests: write
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
@@ -307,14 +300,10 @@ jobs:
 
           sed -i "s|version = \"[^\"]*\";|version = \"${VERSION}\";|" flake.nix
           sed -i "s|hash = \"sha256-[^\"]*\";|hash = \"${DESKTOP_HASH}\";|" flake.nix
-      - name: Commit and push
-        run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add flake.nix
-          if git diff --cached --quiet; then
-            echo "flake.nix already up to date"
-          else
-            git commit -m "chore: update flake.nix for ${GITHUB_REF_NAME}"
-            git push
-          fi
+      - uses: peter-evans/create-pull-request@197560e40247a4a511e4a792e6dbcfbcabd37b03 # v8.1.4
+        with:
+          branch: chore/update-flake
+          base: main
+          add-paths: flake.nix
+          title: 'chore(nix): update release hashes for ${{ github.ref_name }}'
+          commit-message: 'chore(nix): update release hashes for ${{ github.ref_name }}'

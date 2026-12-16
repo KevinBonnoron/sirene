@@ -2,16 +2,15 @@
 version: '3'
 
 vars:
-  VERSION:
-    sh: git describe --tags --always --dirty 2>/dev/null || echo dev
+  FILE_VERSION:
+    sh: cat "{{.ROOT_DIR}}/VERSION"
+  VERSION: '{{.VERSION | default .FILE_VERSION}}'
   GO_LDFLAGS: '-s -w -X github.com/KevinBonnoron/sirene/apps/server/internal/config.Version={{.VERSION}}'
 
 includes:
   desktop:
     taskfile: ./apps/desktop/Taskfile.yml
     dir: ./apps/desktop
-    vars:
-      VERSION: '{{.VERSION}}'
 
 tasks:
   default:

@@ -8,10 +8,11 @@ tasks:
     internal: true
     desc: Embeds the icon and manifest (needs the wails3 CLI)
     dir: build
-    status:
-      - test -f ../wails_windows_{{.ARCH | default ARCH}}.syso
     cmds:
-      - wails3 generate syso -arch {{.ARCH | default ARCH}} -icon windows/icon.ico -manifest windows/wails.exe.manifest -info windows/info.json -out ../wails_windows_{{.ARCH | default ARCH}}.syso
+      - mkdir -p ../{{.BIN_DIR}}
+      - sed 's/__VERSION__/{{.VERSION}}/g' windows/info.json > ../{{.BIN_DIR}}/info.json
+      - sed 's/__VERSION__/{{.VERSION}}/g' windows/wails.exe.manifest > ../{{.BIN_DIR}}/wails.exe.manifest
+      - wails3 generate syso -arch {{.ARCH | default ARCH}} -icon windows/icon.ico -manifest ../{{.BIN_DIR}}/wails.exe.manifest -info ../{{.BIN_DIR}}/info.json -out ../wails_windows_{{.ARCH | default ARCH}}.syso
 
   build:
     deps: [common:prepare, generate:syso]

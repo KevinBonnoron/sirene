@@ -10,11 +10,11 @@
         <key>CFBundleIdentifier</key>
             <string>sh.blackboard.sirene</string>
         <key>CFBundleVersion</key>
-            <string>0.0.1</string>
+            <string>__VERSION__</string>
         <key>CFBundleGetInfoString</key>
             <string>Sirene desktop</string>
         <key>CFBundleShortVersionString</key>
-            <string>0.0.1</string>
+            <string>__VERSION__</string>
         <key>CFBundleIconFile</key>
             <string>icons</string>
         <key>LSMinimumSystemVersion</key>

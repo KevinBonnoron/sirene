@@ -1,0 +1,32 @@
+version: '3'
+
+tasks:
+  sync:inference:
+    internal: true
+    desc: Copies the inference service sources into the launcher for embedding
+    dir: '{{.TASKFILE_DIR}}/..'
+    sources:
+      - ../inference/src/**/*
+      - ../inference/pyproject.toml
+      - ../inference/overrides.txt
+    generates:
+      - internal/launcher/inference_src/pyproject.toml
+    cmds:
+      - rm -rf internal/launcher/inference_src/src
+      - mkdir -p internal/launcher/inference_src
+      - cp -r ../inference/src internal/launcher/inference_src/src
+      - find internal/launcher/inference_src/src -name "__pycache__" -type d -prune -exec rm -rf {} +
+      - cp ../inference/pyproject.toml ../inference/overrides.txt internal/launcher/inference_src/
+
+  sync:ui:
+    internal: true
+    desc: Ensures the web UI is built and embedded in the server package
+    dir: '{{.TASKFILE_DIR}}/../../..'
+    status:
+      - test -f apps/server/ui/dist/index.html
+    cmds:
+      - task build:ui
+
+  prepare:
+    internal: true
+    deps: [sync:inference, sync:ui]

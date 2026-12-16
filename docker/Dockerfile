@@ -6,15 +6,15 @@ FROM --platform=$BUILDPLATFORM oven/bun:1.3.10 AS client
 
 WORKDIR /src
 COPY package.json bun.lock ./
-COPY client/package.json client/
+COPY apps/client/package.json apps/client/
 COPY shared/package.json shared/
-COPY cli/package.json cli/
-COPY inference/package.json inference/
-COPY docs/package.json docs/
+COPY apps/cli/package.json apps/cli/
+COPY apps/inference/package.json apps/inference/
+COPY apps/website/package.json apps/website/
 RUN bun install --frozen-lockfile
 COPY tsconfig.json ./
 COPY shared shared
-COPY client client
+COPY apps/client apps/client
 RUN bun run -F @sirene/client build
 
 # ── Server (Go, cross-compiled for the target platform) ──────────────────────
@@ -28,14 +28,14 @@ ARG VERSION=dev
 WORKDIR /src
 COPY go.mod go.sum ./
 RUN --mount=type=cache,target=/go/pkg/mod go mod download
-COPY server server
+COPY apps/server apps/server
 COPY shared/src/types shared/src/types
-COPY --from=client /src/client/dist server/ui/dist
+COPY --from=client /src/apps/client/dist apps/server/ui/dist
 RUN --mount=type=cache,target=/go/pkg/mod \
     --mount=type=cache,target=/root/.cache/go-build \
     CGO_ENABLED=0 GOOS=$TARGETOS GOARCH=$TARGETARCH \
-    go build -trimpath -ldflags="-s -w -X github.com/KevinBonnoron/sirene/server/internal/config.Version=$VERSION" \
-    -o /out/sirene ./server/cmd/sirene
+    go build -trimpath -ldflags="-s -w -X github.com/KevinBonnoron/sirene/apps/server/internal/config.Version=$VERSION" \
+    -o /out/sirene ./apps/server/cmd/sirene
 
 # ── Final image ──────────────────────────────────────────────────────────────
 

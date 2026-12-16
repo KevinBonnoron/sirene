@@ -1,0 +1,42 @@
+version: '3'
+
+includes:
+  common: ../Taskfile.yml
+
+tasks:
+  generate:syso:
+    internal: true
+    desc: Embeds the icon and manifest (needs the wails3 CLI)
+    dir: build
+    status:
+      - test -f ../wails_windows_{{.ARCH | default ARCH}}.syso
+    cmds:
+      - wails3 generate syso -arch {{.ARCH | default ARCH}} -icon windows/icon.ico -manifest windows/wails.exe.manifest -info windows/info.json -out ../wails_windows_{{.ARCH | default ARCH}}.syso
+
+  build:
+    deps: [common:prepare, generate:syso]
+    cmds:
+      - mkdir -p {{.BIN_DIR}}
+      - go build -tags production -trimpath -buildvcs=false -ldflags="-w -s -H windowsgui {{.LDFLAGS_VERSION}}" -o {{.BIN_DIR}}/{{.APP_NAME}}.exe .
+    env:
+      GOOS: windows
+      CGO_ENABLED: 0
+      GOARCH: '{{.ARCH | default ARCH}}'
+
+  package:
+    deps: [build]
+    vars:
+      ARCHIVE: '{{.BINARY_NAME}}-windows-{{.ARCH | default ARCH}}.zip'
+    dir: '{{.BIN_DIR}}'
+    cmds:
+      - rm -f {{.ARCHIVE}}
+      - cmd: powershell Compress-Archive -Force -Path {{.APP_NAME}}.exe -DestinationPath {{.ARCHIVE}}
+        platforms: [windows]
+      - cmd: zip -q {{.ARCHIVE}} {{.APP_NAME}}.exe
+        platforms: [linux, darwin]
+      - echo "packaged {{.BIN_DIR}}/{{.ARCHIVE}}"
+
+  run:
+    deps: [build]
+    cmds:
+      - '{{.BIN_DIR}}/{{.APP_NAME}}.exe'

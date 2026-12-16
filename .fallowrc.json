@@ -1,9 +1,9 @@
 {
   "$schema": "https://fallow.dev/schema.json",
-  "ignorePatterns": ["desktop/**"],
+  "ignorePatterns": ["apps/desktop/**"],
   "ignoreExports": [
     {
-      "file": "client/src/components/ui/**",
+      "file": "apps/client/src/components/ui/**",
       "exports": ["*"]
     }
   ]

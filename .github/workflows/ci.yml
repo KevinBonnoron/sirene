@@ -50,19 +50,19 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y libgtk-3-dev libwebkit2gtk-4.1-dev
       - name: Formatting
-        run: test -z "$(gofmt -l server desktop)" || { gofmt -l server desktop; exit 1; }
+        run: test -z "$(gofmt -l apps/server apps/desktop)" || { gofmt -l apps/server apps/desktop; exit 1; }
       - name: Vet
         run: go vet -tags gtk3 ./...
       - name: Test
         run: go test -tags gtk3 ./...
-      - name: Build server
-        run: CGO_ENABLED=0 go build -o /tmp/sirene ./server/cmd/sirene
-      - name: Build desktop
+      - name: Build apps/server
+        run: CGO_ENABLED=0 go build -o /tmp/sirene ./apps/server/cmd/sirene
+      - name: Build apps/desktop
         run: |
-          mkdir -p desktop/internal/launcher/inference_src
-          cp -r inference/src desktop/internal/launcher/inference_src/src
-          cp inference/pyproject.toml inference/overrides.txt desktop/internal/launcher/inference_src/
-          CGO_ENABLED=1 go build -tags gtk3 -o /tmp/sirene-desktop ./desktop
+          mkdir -p apps/desktop/internal/launcher/inference_src
+          cp -r apps/inference/src apps/desktop/internal/launcher/inference_src/src
+          cp apps/inference/pyproject.toml apps/inference/overrides.txt apps/desktop/internal/launcher/inference_src/
+          CGO_ENABLED=1 go build -tags gtk3 -o /tmp/sirene-desktop ./apps/desktop
 
   # The worker is the most concurrent and least typed part of the codebase and had no
   # check of any kind. Backends import their runtime dependencies lazily, inside the
@@ -80,16 +80,16 @@ jobs:
       - name: Install
         run: |
           python -m pip install --upgrade pip
-          python -m pip install -e "./inference[dev]"
+          python -m pip install -e "./apps/inference[dev]"
       - name: Ruff
         run: |
-          ruff check inference
-          ruff format --check inference
+          ruff check apps/inference
+          ruff format --check apps/inference
       - name: Test
-        working-directory: inference
+        working-directory: apps/inference
         run: python -m pytest tests
 
-  # Not filtered on docs/**: the build is short, and a dead link can be
+  # Not filtered on apps/website/**: the build is short, and a dead link can be
   # introduced by a page that moves as easily as by the page that points at it.
   docs:
     runs-on: ubuntu-latest
@@ -113,7 +113,7 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           persist-credentials: false
-      - uses: docker/setup-buildx-action@37fe631027851001ddb9b187196cc803df7f5f0e # v4.3.0
+      - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
       - uses: docker/build-push-action@10e90e3645eae34f1e60eeb005ba3a3d33f178e8 # v6
         with:
           context: .
@@ -135,10 +135,10 @@ jobs:
         with:
           filters: |
             inference:
-              - 'inference/**'
+              - 'apps/inference/**'
               - 'docker/Dockerfile.inference'
       - if: steps.changes.outputs.inference == 'true'
-        uses: docker/setup-buildx-action@37fe631027851001ddb9b187196cc803df7f5f0e # v4.3.0
+        uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
       - if: steps.changes.outputs.inference == 'true'
         uses: docker/build-push-action@10e90e3645eae34f1e60eeb005ba3a3d33f178e8 # v6
         with:

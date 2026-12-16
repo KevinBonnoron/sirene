@@ -11,19 +11,19 @@ Self-hosted multi-backend text-to-speech platform with voice cloning and a moder
 ## Screenshots
 
 <div align="center">
-  <img src="docs/assets/login.png" width="100%" alt="Login" />
+  <img src="apps/website/assets/login.png" width="100%" alt="Login" />
 </div>
 
 <br/>
 
 <div align="center">
-  <img src="docs/assets/home.png" width="49%" alt="Dashboard" />
-  <img src="docs/assets/voices.png" width="49%" alt="Voices" />
+  <img src="apps/website/assets/home.png" width="49%" alt="Dashboard" />
+  <img src="apps/website/assets/voices.png" width="49%" alt="Voices" />
 </div>
 
 <div align="center">
-  <img src="docs/assets/models.png" width="49%" alt="Models" />
-  <img src="docs/assets/history.png" width="49%" alt="History" />
+  <img src="apps/website/assets/models.png" width="49%" alt="Models" />
+  <img src="apps/website/assets/history.png" width="49%" alt="History" />
 </div>
 
 ## Quick Start
@@ -77,7 +77,7 @@ With Nix, `direnv allow` (or `nix develop`) provides every tool. For manual setu
 
 ```bash
 task install
-pip install -e "./inference[cpu]"
+task setup:python
 ```
 
 ### Start all services
@@ -98,7 +98,7 @@ task dev
 task --list        # Every task
 task dev           # Server, client and inference worker
 task build         # Web UI, server binary and CLI
-task build:ui      # Build the client into server/ui/dist for embedding
+task build:ui      # Build the client into apps/server/ui/dist for embedding
 task test          # Go, client and inference test suites
 task lint          # Biome, gofmt, go vet, ruff
 task desktop:build # Wails desktop app for the host OS

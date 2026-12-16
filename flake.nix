@@ -175,7 +175,7 @@
             uv venv --python 3.11 --seed .venv
             source .venv/bin/activate
             unset PYTHONPATH
-            uv pip install -e './inference'
+            uv pip install -e './apps/inference[dev]'
           else
             source .venv/bin/activate
             unset PYTHONPATH

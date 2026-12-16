@@ -1,0 +1,32 @@
+version: '3'
+
+includes:
+  common: ../Taskfile.yml
+
+tasks:
+  build:
+    deps: [common:prepare]
+    cmds:
+      - mkdir -p {{.BIN_DIR}}
+      - go build -tags production,gtk3 -trimpath -buildvcs=false -ldflags="-w -s {{.LDFLAGS_VERSION}}" -o {{.BIN_DIR}}/{{.BINARY_NAME}} .
+    env:
+      GOOS: linux
+      CGO_ENABLED: 1
+      GOARCH: '{{.ARCH | default ARCH}}'
+
+  package:
+    deps: [build]
+    vars:
+      ARCHIVE: '{{.BIN_DIR}}/{{.BINARY_NAME}}-linux-{{.ARCH | default ARCH}}.tar.gz'
+    cmds:
+      - rm -rf {{.BIN_DIR}}/pkg && mkdir -p {{.BIN_DIR}}/pkg
+      - cp {{.BIN_DIR}}/{{.BINARY_NAME}} build/linux/sirene.desktop {{.BIN_DIR}}/pkg/
+      - cp build/appicon.png {{.BIN_DIR}}/pkg/sirene.png
+      - tar -C {{.BIN_DIR}}/pkg -czf {{.ARCHIVE}} .
+      - rm -rf {{.BIN_DIR}}/pkg
+      - echo "packaged {{.ARCHIVE}}"
+
+  run:
+    deps: [build]
+    cmds:
+      - '{{.BIN_DIR}}/{{.BINARY_NAME}}'

@@ -1,0 +1,15 @@
+{
+  "fixed": {
+    "file_version": "0.0.1"
+  },
+  "info": {
+    "0000": {
+      "ProductVersion": "0.0.1",
+      "CompanyName": "Kevin Bonnoron",
+      "FileDescription": "Self-hosted multi-backend text-to-speech platform",
+      "LegalCopyright": "(c) 2026, Kevin Bonnoron",
+      "ProductName": "Sirene",
+      "Comments": "Sirene desktop"
+    }
+  }
+}

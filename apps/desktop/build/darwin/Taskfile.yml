@@ -1,0 +1,49 @@
+version: '3'
+
+includes:
+  common: ../Taskfile.yml
+
+tasks:
+  build:
+    deps: [common:prepare]
+    cmds:
+      - mkdir -p {{.BIN_DIR}}
+      - go build -tags production -trimpath -buildvcs=false -ldflags="-w -s {{.LDFLAGS_VERSION}}" -o {{.BIN_DIR}}/{{.APP_NAME}} .
+    env:
+      GOOS: darwin
+      CGO_ENABLED: 1
+      GOARCH: '{{.ARCH | default ARCH}}'
+      CGO_CFLAGS: "-mmacosx-version-min=12.0"
+      CGO_LDFLAGS: "-mmacosx-version-min=12.0"
+      MACOSX_DEPLOYMENT_TARGET: "12.0"
+
+  bundle:
+    deps: [build]
+    vars:
+      APP: '{{.BIN_DIR}}/{{.APP_NAME}}.app'
+    cmds:
+      - rm -rf {{.APP}}
+      - mkdir -p {{.APP}}/Contents/MacOS {{.APP}}/Contents/Resources
+      - cp build/darwin/icons.icns {{.APP}}/Contents/Resources/
+      - cp {{.BIN_DIR}}/{{.APP_NAME}} {{.APP}}/Contents/MacOS/
+      - cp build/darwin/Info.plist {{.APP}}/Contents/
+      - cmd: codesign --force --deep --sign - {{.APP}}
+        platforms: [darwin]
+
+  package:
+    deps: [bundle]
+    vars:
+      ARCHIVE: '{{.BINARY_NAME}}-macos-{{.ARCH | default ARCH}}.zip'
+    dir: '{{.BIN_DIR}}'
+    cmds:
+      - rm -f {{.ARCHIVE}}
+      - cmd: ditto -c -k --keepParent {{.APP_NAME}}.app {{.ARCHIVE}}
+        platforms: [darwin]
+      - cmd: zip -qr {{.ARCHIVE}} {{.APP_NAME}}.app
+        platforms: [linux, windows]
+      - echo "packaged {{.BIN_DIR}}/{{.ARCHIVE}}"
+
+  run:
+    deps: [bundle]
+    cmds:
+      - '{{.BIN_DIR}}/{{.APP_NAME}}.app/Contents/MacOS/{{.APP_NAME}}'

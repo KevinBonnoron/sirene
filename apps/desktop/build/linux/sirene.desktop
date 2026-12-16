@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Sirene
+Comment=Self-hosted multi-backend text-to-speech platform
+Exec=sirene-desktop
+Icon=sirene
+Terminal=false
+Categories=AudioVideo;Audio;

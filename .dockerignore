@@ -1,4 +1,5 @@
-.git/
+.git
+.worktrees/
 .direnv/
 .claude/
 .automaker/
@@ -12,10 +13,10 @@
 **/*.pyc
 data/
 db/pb_data/
-server/bin/
-server/tmp/
-server/ui/dist/
-desktop/
-docs/.vitepress/
+apps/server/bin/
+apps/server/tmp/
+apps/server/ui/dist/
+apps/desktop/
+apps/website/.vitepress/
 *.md
 .env*

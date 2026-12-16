@@ -29,7 +29,7 @@ ENV PATH="/usr/local/cuda/bin:${PATH}"
 
 WORKDIR /app/inference
 
-COPY inference/pyproject.toml inference/overrides.txt ./
+COPY apps/inference/pyproject.toml apps/inference/overrides.txt ./
 
 ARG TARGETARCH
 RUN --mount=type=cache,target=/root/.cache/uv,id=uv-${TARGETARCH},sharing=locked \
@@ -61,7 +61,7 @@ RUN --mount=type=cache,target=/var/cache/apt,sharing=locked \
 WORKDIR /app/inference
 
 COPY --from=inference-deps /opt/inference-venv /opt/inference-venv
-COPY inference/src ./src
+COPY apps/inference/src ./src
 
 ENV INFERENCE_MODELS_PATH=/app/data/models
 ENV INFERENCE_CACHE_DIR=/app/data/cache/prompts

@@ -11,7 +11,7 @@
     // Path resolution
     "baseUrl": "./",
     "paths": {
-      "@client/*": ["./client/src/*"],
+      "@client/*": ["./apps/client/src/*"],
       "@shared/*": ["./shared/src/*"]
     },
 

@@ -7,11 +7,11 @@
   "homepage": "https://github.com/KevinBonnoron/sirene",
   "packageManager": "bun@1.3.10",
   "workspaces": [
-    "./client",
-    "./cli",
+    "./apps/client",
+    "./apps/cli",
     "./shared",
-    "./inference",
-    "./docs"
+    "./apps/inference",
+    "./apps/website"
   ],
   "scripts": {
     "dev": "task dev",

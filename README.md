@@ -105,6 +105,13 @@ task desktop:build # Wails desktop app for the host OS
 task desktop:package
 ```
 
+## Releases
+
+Release Please collects Conventional Commits on `main` into a release PR. Merging it
+updates `VERSION` and `CHANGELOG.md`, creates the `vX.Y.Z` tag and GitHub release,
+then publishes the Docker images, CLI, desktop archives and documentation.
+To rebuild a release, run the **Release** workflow on its tag.
+
 ## License
 
 MIT

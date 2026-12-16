@@ -1,5 +1,6 @@
 #!/usr/bin/env bun
 import { defineCommand, runCommand, showUsage } from 'citty';
+import { version } from '../../../package.json';
 import { ApiError } from './api';
 import { configGetCommand, configSetCommand } from './commands/config';
 import { doctorCommand } from './commands/doctor';
@@ -11,8 +12,6 @@ import { modelPullCommand } from './commands/model-pull';
 import { modelRmCommand } from './commands/model-rm';
 import { authStatusCommand } from './commands/status';
 import { voiceListCommand, voiceShowCommand } from './commands/voice';
-
-const VERSION = '0.1.0';
 
 function parseSpeed(value: string | undefined): number | undefined {
   if (value === undefined) {
@@ -203,7 +202,7 @@ const config = defineCommand({
 const main = defineCommand({
   meta: {
     name: 'sirene',
-    version: VERSION,
+    version,
     description: 'Command-line client for Sirene TTS',
   },
   subCommands: { auth, doctor, generate, model, voice, config },

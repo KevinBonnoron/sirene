@@ -1,10 +1,10 @@
 {
   "fixed": {
-    "file_version": "0.0.1"
+    "file_version": "__VERSION__"
   },
   "info": {
     "0000": {
-      "ProductVersion": "0.0.1",
+      "ProductVersion": "__VERSION__",
       "CompanyName": "Kevin Bonnoron",
       "FileDescription": "Self-hosted multi-backend text-to-speech platform",
       "LegalCopyright": "(c) 2026, Kevin Bonnoron",

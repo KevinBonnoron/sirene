@@ -4,7 +4,6 @@ vars:
   APP_NAME: Sirene
   BINARY_NAME: sirene-desktop
   BIN_DIR: bin
-  VERSION: '{{.VERSION | default "dev"}}'
   GOOS: '{{.GOOS | default OS}}'
   LDFLAGS_VERSION: '-X github.com/KevinBonnoron/sirene/apps/server/internal/config.Version={{.VERSION}}'
 

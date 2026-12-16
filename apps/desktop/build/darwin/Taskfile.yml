@@ -26,7 +26,7 @@ tasks:
       - mkdir -p {{.APP}}/Contents/MacOS {{.APP}}/Contents/Resources
       - cp build/darwin/icons.icns {{.APP}}/Contents/Resources/
       - cp {{.BIN_DIR}}/{{.APP_NAME}} {{.APP}}/Contents/MacOS/
-      - cp build/darwin/Info.plist {{.APP}}/Contents/
+      - sed 's/__VERSION__/{{.VERSION}}/g' build/darwin/Info.plist > {{.APP}}/Contents/Info.plist
       - cmd: codesign --force --deep --sign - {{.APP}}
         platforms: [darwin]
 

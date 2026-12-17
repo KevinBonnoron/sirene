@@ -127,9 +127,13 @@ export function VoiceDialog({ voice, trigger, open: controlledOpen, onOpenChange
 
     dispatch({ type: 'setLoading', value: true });
     try {
-      const options: Record<string, unknown> = {};
-      if ((selectedCatalog?.types.includes('preset') || selectedCatalog?.types.includes('api')) && presetVoice) {
-        options.presetVoice = presetVoice;
+      const options: Record<string, unknown> = { ...voice?.options };
+      if (selectedCatalog) {
+        if ((selectedCatalog.types.includes('preset') || selectedCatalog.types.includes('api')) && presetVoice) {
+          options.presetVoice = presetVoice;
+        } else {
+          delete options.presetVoice;
+        }
       }
 
       const formData = new FormData();

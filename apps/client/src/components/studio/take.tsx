@@ -28,6 +28,7 @@ export interface TakeTuning {
   speedMultiplier: number;
   /** Absent means an unseeded take: a fresh draw each time, and no exclusivity on the worker. */
   variationSeed?: number;
+  cfgScale?: number;
   prosodyCurve?: PitchPoint[];
   wordRates?: Record<string, number>;
 }
@@ -161,8 +162,8 @@ export function Take({ take, isFocused, isGenerating, disabled, capabilities, on
     // reproduce the same take, so a new draw is what "regenerate" means.
     const next = localTuning.variationSeed === undefined ? localTuning : { ...localTuning, variationSeed: Math.round(Math.random() * 100) / 100 };
     setLocalTuning(next);
-    onRegenerate?.(next);
-  }, [onRegenerate, localTuning]);
+    onRegenerate?.(capabilities.defaultCfgScale === undefined && next.cfgScale !== undefined ? { ...next, cfgScale: undefined } : next);
+  }, [onRegenerate, localTuning, capabilities.defaultCfgScale]);
 
   const totalDuration = take.duration ?? 0;
   const playPosition = totalDuration * progress;

@@ -10,7 +10,7 @@ Download the latest release for your platform from the [releases page](https://g
 | Linux (x64) | `sirene-desktop-linux-amd64.tar.gz` |
 | Windows (x64) | `sirene-desktop-windows-amd64.zip` |
 
-The download is a few tens of megabytes. On first launch, Sirene downloads a standalone Python and the inference service into `~/.sirene` (a few hundred megabytes); the `Local` inference server shows as offline in **Settings → Inference servers** until that finishes. TTS backends themselves are installed on demand when you install a model. Logs are in `~/.sirene/logs/desktop.log`.
+Desktop builds include a local CPU inference worker. Select and download weights in **Administration → Models**. The Linux build also includes OmniVoice and ZONOS3 Mini. To use a GPU or a model not bundled on your platform, add a remote worker in **Administration → Inference servers**. Logs are in `~/.sirene/logs/desktop.log`.
 
 ## Docker
 

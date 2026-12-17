@@ -1,77 +1,39 @@
 # Models
 
-## Overview
+In **Administration → Models**, choose a use case and install a model on one or more compatible workers. Each worker downloads its weights from Hugging Face. Model files stay on that worker; voices, recordings and history stay on the Sirene server. The worker image contains its native engines. It does not install packages when you select a model.
 
-- The Docker image ships with **zero models** - only code and manifests
-- A Docker volume (`sirene-models`) persists models between restarts
-- Models are downloaded on demand from the web interface
-- The Python service downloads into the volume and lazy-loads into GPU memory
+## Qwen3-TTS
 
-## Catalog
+- **Base** (0.6B or 1.7B): clone a voice from a recording. Provide the exact transcript and set the language of the text to synthesize.
+- **CustomVoice** (0.6B or 1.7B): choose a preset speaker. The 1.7B version also accepts style instructions.
+- **VoiceDesign** (1.7B): describe a voice and generate a sample. To use the result for cloning, install a cloning model too.
 
-The catalog is a single JSON file embedded in the server, `apps/server/internal/catalog/models.json`, served as-is by `GET /api/models/catalog`. One entry per installable model:
+Choose **Q8** by default. It uses less space and memory. **BF16** keeps the original talker precision and may sound different. It does not guarantee identical speech to another inference engine, even with the same seed. Both options use the same F32 audio codec. Size estimates include the codec for each installation.
 
-| Field | Meaning |
-|-------|---------|
-| `id`, `name`, `description` | Identity shown in the UI |
-| `backend`, `backendDisplayName`, `backendDescription` | Inference backend that runs the model; the UI groups entries by backend |
-| `repo`, `files`, `size` | Hugging Face repository, files to download (a file may point at another repo), total size in bytes |
-| `types` | `preset`, `cloning`, `design`, `transcription`, `api` |
-| `presetVoices` | Built-in voices for preset models |
-| `maxReferenceDuration`, `supportsInstruct`, `supportsEffects` | Cloning limits and prompt features |
-| `gated` | The repository needs a Hugging Face token |
-| `license`, `commercial` | License of the weights and whether commercial use is allowed (`commercial` absent means unknown) |
-| `hardware`, `minVram` | `cpu` runs comfortably on CPU, `gpu` means a GPU is recommended; `minVram` in GB only when the upstream documents it |
-| `languages` | ISO 639-1 codes, `"*"` for 100+ languages |
-| `recommended` | Shown first in its group |
-| `legacy` | Never offered by the add-model assistant (superseded or unmaintained upstream) |
+You can install both precisions. Edit the voice and choose its model variant to switch. Sirene saves that choice with the voice. Installing another variant does not change existing voices.
 
-The Models page lists installed models only, one row per family with its variants underneath and a facts line built from these fields (hardware, license, languages, size). The **Add a model** assistant asks what you want to do, then ranks the catalog entries for that purpose by `recommended` and by whether an online worker can run them: the worker's `/health` returns its effective device, which the health loop stores on the server entry.
+## ZONOS3 Mini
 
-Piper voices are one catalog entry each; the assistant offers them as a filterable list and the installed ones sit under a single Piper family.
+ZONOS3 Mini clones a voice from up to 60 seconds of raw reference audio. It infers the language from the text and does not require a transcript. The download is about 6.7 GB. If you installed the earlier three-file version, update both the server and worker, then download ZONOS3 Mini again under **Administration → Models**. Only the two missing encoders (about 5.6 GB) are downloaded. Keep your existing model directory and voices.
 
-## Download Flow
+To adjust how strongly the recording guides the voice, open the tuning panel on a generated take in Studio. In the advanced section of the global controls, adjust **CFG** and regenerate the take. Start at **1.5**. Setting it to **1** turns off extra guidance, not cloning. Higher values (up to **3**) can change pronunciation as well as voice similarity.
 
-```
-1. User clicks [Install] on a model in the web UI
-2. Client calls POST /api/models/:id/pull and receives job ids
-3. Sirene server:
-   a. Creates one in-memory job per target inference server
-   b. Asks each server to POST /models/pull with the HuggingFace file URLs
-   c. Relays the worker's SSE progress into the job store
-4. Inference server downloads the files into its models directory and
-   installs the backend dependencies on demand
-5. Client follows GET /api/jobs/stream (SSE) for progress, and GET
-   /api/models/events (SSE) pings it to refresh the installed list
-```
+## Other models
 
-## Storage Layout
+Piper and Kokoro use ONNX Runtime and eSpeak NG. Import a custom Piper voice with its `.onnx` file and matching `.onnx.json` configuration. Whisper uses multilingual GGML weights. OmniVoice needs a transcript for cloning. Check the license on each model before using generated audio commercially.
 
-```
-/data/models/
-├── kokoro/
-│   └── v1.0/
-│       ├── model.onnx
-│       └── config.json
-├── qwen3-tts/
-│   └── 1.7B/
-│       ├── model.safetensors
-│       ├── config.json
-│       └── tokenizer.json
-├── f5tts/
-│   └── default/
-│       ├── model.safetensors
-│       └── vocab.txt
-└── piper/
-    └── fr_FR-siwis-medium/
-        ├── model.onnx
-        └── model.onnx.json
-```
+Voxtral supports preset voices only. Chatterbox (GPU) and CosyVoice3 support English cloning. For these two engines, only set `INFERENCE_REFERENCE_RIGHTS_CONFIRMED=true` on a worker when you have permission to use the reference recordings. The engine includes a spoken AI disclosure in the generated sound. CosyVoice3 requires an exact transcript.
 
-## Memory Management
+For cloning with a transcript, keep the first recording within **30 seconds** for Qwen3 Base and OmniVoice or **20 seconds** for CosyVoice3. If it is longer, trim both the recording and the transcript. Additional recordings are used only when they fit in full within the remaining time.
 
-The inference service manages GPU memory with:
+Cloud voices use OpenAI or ElevenLabs directly from the Sirene server. No local weights are required.
 
-- **Lazy loading** - Models are loaded only when first used
-- **LRU eviction** - When `INFERENCE_MAX_LOADED_MODELS` is reached, the least recently used model is unloaded
-- **Manual unload** - Models can be explicitly unloaded via `POST /models/unload`
+## Upgrading from the Python worker
+
+Back up the database and model volume first. Upgrade the server and workers together. Existing compatible Piper and Kokoro files can stay in place. Reinstall Qwen3-TTS, Whisper and other models that changed format, then edit affected voices to choose an installed model. Retired models no longer appear in the catalog. The upgrade does not delete old model directories, recordings or history. Keep your old volumes until you have tested the replacement.
+
+On desktop, once the upgraded app generates speech, quit it. To reclaim space under `~/.sirene` (or `SIRENE_HOME`), you can remove the old `python`, `python.staging`, `inference` and `packages` directories and the Python caches `cache/prompts/audio` and `cache/prompts/prompts`. Sirene does not remove them automatically. Keep `pb_data`, `models`, `cache/prompts/references` and `logs`.
+
+## Storage
+
+`INFERENCE_MODELS_PATH` contains one directory per model ID, e.g. `qwen3-tts-1.7B-gguf-q8/talker.gguf` and `qwen3-tts-1.7B-gguf-q8/codec.gguf`. A model becomes available only after its download completes. The reference cache can be cleared independently of model files.

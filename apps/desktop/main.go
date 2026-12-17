@@ -68,7 +68,6 @@ func main() {
 		procMu sync.Mutex
 		proc   *launcher.Process
 	)
-	// Every line also goes to the window: minutes of pip with nothing moving reads as a hang.
 	logf := func(format string, args ...any) {
 		log.Printf(format, args...)
 		worker.Detail(fmt.Sprintf(format, args...))

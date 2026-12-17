@@ -59,8 +59,7 @@ bun.lockb
 # Desktop build artifacts
 apps/desktop/bin
 apps/desktop/*.syso
-apps/desktop/internal/launcher/inference_src/*
-!apps/desktop/internal/launcher/inference_src/.gitkeep
+apps/inference/bin
 
 # Tanstack
 .tanstack

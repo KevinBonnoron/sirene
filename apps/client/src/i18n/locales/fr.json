@@ -58,6 +58,7 @@
     "totalDuration": "{{duration}}s / {{max}}s",
     "addAudioSample": "Ajouter un échantillon audio",
     "noModels": "Aucun modèle installé.",
+    "modelUnavailable": "Le modèle {{model}} est indisponible. Réinstallez-le ou choisissez un autre modèle.",
     "installModel": "Installer un modèle",
     "preset": "Prédéfini",
     "cloud": "Cloud",
@@ -288,6 +289,8 @@
     "pause": "Pause",
     "tuning": "Affinage",
     "quickTuning": "Affinage rapide",
+    "advancedTuning": "Avancé",
+    "cfgScale": "Échelle CFG",
     "timeline": "Timeline",
     "timelineTitle": "Affinage",
     "timelineStubbedHint": "Timestamps estimés - aucun alignement forcé disponible pour le moment.",
@@ -822,13 +825,11 @@
   },
   "workerBootstrap": {
     "title": "Préparation de Sirene",
-    "description": "Le premier lancement installe le moteur de synthèse sur cette machine. Quelques minutes, une seule fois.",
+    "description": "Démarrage du moteur de synthèse sur cette machine.",
     "failedTitle": "Le moteur de synthèse n'a pas pu démarrer",
     "failedDescription": "Sirene ne peut rien générer tant qu'il ne tourne pas. Relancez l'application pour réessayer.",
     "logFile": "Le détail se trouve dans",
     "steps": {
-      "python": "Environnement Python",
-      "dependencies": "Dépendances du moteur",
       "starting": "Démarrage du moteur"
     }
   }

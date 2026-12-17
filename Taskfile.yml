@@ -44,22 +44,14 @@ tasks:
   dev:inference:
     desc: Runs the inference worker on :8000
     dir: apps/inference
-    preconditions:
-      - sh: test -x ../../.venv/bin/python && ../../.venv/bin/python -c "import uvicorn"
-        msg: "Python venv missing or broken: run `task setup:python`"
     env:
-      INFERENCE_LOG_LEVEL: debug
+      INFERENCE_HOST: "127.0.0.1"
       INFERENCE_ALLOW_NO_AUTH: "true"
-      PACKAGES_DIR: '{{.ROOT_DIR}}/data/packages'
+      INFERENCE_MODELS_PATH: '{{.ROOT_DIR}}/data/models'
+      INFERENCE_CACHE_DIR: '{{.ROOT_DIR}}/data/cache/prompts'
+      CGO_ENABLED: "1"
     cmds:
-      - ../../.venv/bin/python -m uvicorn src.main:app --reload --port 8000
-
-  setup:python:
-    desc: Creates the Python venv at .venv and installs the inference service (base deps only)
-    cmds:
-      - rm -rf .venv
-      - uv venv --python 3.11 --seed .venv
-      - uv pip install --python .venv/bin/python -e "./apps/inference[dev]"
+      - watchexec -r -e go -- go run .
 
   dev:docs:
     cmds:
@@ -68,9 +60,10 @@ tasks:
   # ── Build ──────────────────────────────────────────────────────────────────
 
   build:
-    desc: Builds the web UI, the server binary and the CLI
+    desc: Builds the web UI, server, inference worker and CLI
     cmds:
       - task: build:server
+      - task: build:inference
       - task: build:cli
 
   build:ui:
@@ -96,6 +89,11 @@ tasks:
     deps: [build:ui]
     cmds:
       - CGO_ENABLED=0 go build -trimpath -ldflags="{{.GO_LDFLAGS}}" -o apps/server/bin/sirene ./apps/server/cmd/sirene
+
+  build:inference:
+    desc: Builds the inference worker
+    cmds:
+      - CGO_ENABLED=1 go build -trimpath -o apps/inference/bin/sirene-inference ./apps/inference
 
   build:cli:
     desc: Builds the CLI binary for the host
@@ -124,39 +122,23 @@ tasks:
     cmds:
       - go test -tags gtk3 ./...
       - bun test ./apps/client
-      - task: test:inference
 
   test:inference:
     desc: Runs the inference worker test suite
-    dir: apps/inference
-    preconditions:
-      - sh: test -x ../../.venv/bin/python && ../../.venv/bin/python -c "import pytest"
-        msg: "Python venv missing pytest: run `task setup:python`"
     cmds:
-      - ../../.venv/bin/python -m pytest tests
+      - CGO_ENABLED=1 go test ./apps/inference/...
 
   lint:
-    desc: Biome, gofmt, go vet and ruff
+    desc: Biome, gofmt and go vet
     cmds:
       - bunx biome ci .
-      - test -z "$(gofmt -l apps/server apps/desktop)" || (gofmt -l apps/server apps/desktop && exit 1)
+      - test -z "$(gofmt -l apps/server apps/desktop apps/inference apps/internal)" || (gofmt -l apps/server apps/desktop apps/inference apps/internal && exit 1)
       - go vet -tags gtk3 ./...
-      - task: lint:inference
-
-  lint:inference:
-    desc: Ruff over the inference worker
-    preconditions:
-      - sh: test -x .venv/bin/ruff
-        msg: "Ruff missing from the venv: run `task setup:python`"
-    cmds:
-      - .venv/bin/ruff check apps/inference
-      - .venv/bin/ruff format --check apps/inference
 
   format:
     cmds:
       - bunx biome format . --write
-      - gofmt -w apps/server apps/desktop
-      - .venv/bin/ruff format apps/inference
+      - gofmt -w apps/server apps/desktop apps/inference apps/internal
 
   type-check:
     desc: Type-checks the TypeScript workspaces

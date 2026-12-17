@@ -79,10 +79,6 @@
         "vite": "^6.4.3",
       },
     },
-    "apps/inference": {
-      "name": "@sirene/inference",
-      "version": "0.0.1",
-    },
     "apps/website": {
       "name": "@sirene/docs",
       "dependencies": {
@@ -585,8 +581,6 @@
     "@sirene/client": ["@sirene/client@workspace:apps/client"],
 
     "@sirene/docs": ["@sirene/docs@workspace:apps/website"],
-
-    "@sirene/inference": ["@sirene/inference@workspace:apps/inference"],
 
     "@sirene/shared": ["@sirene/shared@workspace:shared"],
 

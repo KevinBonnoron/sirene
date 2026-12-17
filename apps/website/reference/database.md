@@ -51,15 +51,12 @@ Collections are created automatically via the Go migrations in `apps/server/migr
 3. Sirene server:
    a. Creates the voice in PocketBase (voices collection)
    b. Stores samples in PocketBase (voice_samples, file field)
-   c. Forwards samples to the Python service for preprocessing
 
-4. Python service:
-   a. Decodes and normalizes samples (resample, mono, RMS)
-   b. Prepares optimized reference audio for each compatible backend
-   c. Stores processed files in the volume
-
-5. The voice is available for generation
+4. The voice is available for generation
    → Client sees the voice appear in real-time via PocketBase SSE
+
+5. At generation time, the worker requests missing samples from Sirene
+   → Sirene resends them inline and the worker caches normalized mono audio
 ```
 
 ## Real-time Updates

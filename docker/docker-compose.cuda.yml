@@ -15,7 +15,6 @@ services:
       INFERENCE_ALLOW_NO_AUTH: "true"
     volumes:
       - sirene-models:/app/data/models
-      - sirene-packages:/app/data/packages
     restart: unless-stopped
     deploy:
       resources:
@@ -28,4 +27,3 @@ services:
 volumes:
   sirene-data:
   sirene-models:
-  sirene-packages:

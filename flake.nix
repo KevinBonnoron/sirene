@@ -8,6 +8,7 @@
       desktopSystem = "x86_64-linux";
       desktopPkgs = nixpkgs.legacyPackages.${desktopSystem};
       version = "0.0.2";
+      desktopAsset = if version == "0.0.2" then "stable-linux-x64-Sirene.tar.zst" else "sirene-desktop-linux-amd64.tar.gz";
       cliHashes = {
         "x86_64-linux" = "sha256-zi9Y8h/2EMIcKmFrHuBbgluHPx/r5TDREPl4YxN6Tmk=";
         "aarch64-linux" = "sha256-71PxAFjZDJOEQrTy614gNqLXVJwx1ALrKDPwlgW7UEQ=";
@@ -84,22 +85,44 @@
         inherit version;
 
         src = desktopPkgs.fetchurl {
-          url = "https://github.com/KevinBonnoron/sirene/releases/download/v${version}/sirene-desktop-linux-amd64.tar.gz";
+          url = "https://github.com/KevinBonnoron/sirene/releases/download/v${version}/${desktopAsset}";
           hash = "sha256-YBwIBJFNITcNQ5LadL93zWVEuHsHRomqu0Q0gswLncA=";
         };
 
         sourceRoot = ".";
 
-        nativeBuildInputs = with desktopPkgs; [ autoPatchelfHook makeWrapper ];
-        buildInputs = desktopLibs;
+        nativeBuildInputs = with desktopPkgs; [ autoPatchelfHook makeWrapper zstd ];
+        buildInputs = desktopLibs ++ (with desktopPkgs; [
+          stdenv.cc.cc.lib zlib espeak-ng libsndfile gfortran.cc.lib openblas libxcrypt-legacy
+        ]);
 
         installPhase = ''
           runHook preInstall
-          install -Dm755 sirene-desktop $out/opt/sirene/sirene-desktop
-          install -Dm644 sirene.desktop $out/share/applications/sirene.desktop
-          install -Dm644 sirene.png $out/share/icons/hicolor/512x512/apps/sirene.png
           mkdir -p $out/bin
-          makeWrapper $out/opt/sirene/sirene-desktop $out/bin/sirene-desktop \
+          if [ -f sirene-desktop ]; then
+            install -Dm755 sirene-desktop $out/opt/sirene/sirene-desktop
+            if [ -d native ]; then
+              cp -R native $out/opt/sirene/native
+              addAutoPatchelfSearchPath $out/opt/sirene/native/lib
+            fi
+            install -Dm644 sirene.desktop $out/share/applications/sirene.desktop
+            install -Dm644 sirene.png $out/share/icons/hicolor/512x512/apps/sirene.png
+            executable=$out/opt/sirene/sirene-desktop
+          else
+            mkdir -p $out/opt/sirene $out/share/applications
+            cp -R Sirene/. $out/opt/sirene/
+            install -Dm644 Sirene/Resources/app/Resources/client/sirene.svg $out/share/icons/hicolor/scalable/apps/sirene.svg
+            cat > $out/share/applications/sirene.desktop <<EOF
+          [Desktop Entry]
+          Name=Sirene
+          Exec=sirene-desktop
+          Icon=sirene
+          Type=Application
+          Categories=AudioVideo;Audio;
+          EOF
+            executable=$out/opt/sirene/bin/launcher
+          fi
+          makeWrapper "$executable" $out/bin/sirene-desktop \
             --set GST_PLUGIN_PATH "${gstPluginPath}"
           runHook postInstall
         '';
@@ -152,7 +175,12 @@
           cmake
           pkg-config
           gcc
-          uv
+          ninja
+          rustc
+          cargo
+          git
+          curl
+          jq
           patchelf
         ] ++ desktopLibs;
 
@@ -166,19 +194,6 @@
           if [ ! -d "$PWD/node_modules" ]; then
             echo "→ Installing Node dependencies..."
             bun install
-          fi
-
-          # Auto-install Python dependencies on first use (base only - backends installed on demand).
-          # -x follows the symlink, so a venv whose interpreter vanished is rebuilt too.
-          if [ ! -x "$PWD/.venv/bin/python" ]; then
-            echo "→ Setting up Python virtual environment..."
-            uv venv --python 3.11 --seed .venv
-            source .venv/bin/activate
-            unset PYTHONPATH
-            uv pip install -e './apps/inference[dev]'
-          else
-            source .venv/bin/activate
-            unset PYTHONPATH
           fi
 
         '';

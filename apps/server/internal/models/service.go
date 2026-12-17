@@ -204,9 +204,9 @@ func requirements(m catalog.Model) (hardware string, minVram int, backend string
 	return m.Hardware, m.MinVram, m.Backend
 }
 
-// KnowsBackend is true when the worker lists the backend, or predates the list and can't be told apart.
+// KnowsBackend is true when the worker lists the backend, or predates the list (nil) and can't be told apart. An empty list supports nothing.
 func KnowsBackend(backends []string, backend string) bool {
-	return len(backends) == 0 || backend == "" || slices.Contains(backends, backend)
+	return backends == nil || backend == "" || slices.Contains(backends, backend)
 }
 
 func acceptingServers(online []*core.Record, m catalog.Model) []*core.Record {
@@ -270,7 +270,7 @@ func (s *Service) resolveTargets(ctx context.Context, m catalog.Model, serverIDs
 			return nil, apierr.BadRequest(apierr.CodeModelInvalidServerSelection, "Servers not online or not found: "+strings.Join(missing, ", "))
 		}
 		if len(unaware) > 0 {
-			return nil, apierr.BadRequest(apierr.CodeModelInvalidServerSelection, fmt.Sprintf("Servers whose worker predates the %s backend, update their image: %s", backend, strings.Join(unaware, ", ")))
+			return nil, apierr.BadRequest(apierr.CodeModelInvalidServerSelection, fmt.Sprintf("Servers whose worker does not run the %s backend, update their image: %s", backend, strings.Join(unaware, ", ")))
 		}
 		if len(unfit) > 0 {
 			return nil, apierr.BadRequest(apierr.CodeModelInvalidServerSelection, "Servers that can't run this model (hardware or VRAM): "+strings.Join(unfit, ", "))
@@ -349,7 +349,7 @@ func (s *Service) runDownload(jobID string, m catalog.Model, rec *core.Record, h
 		}
 		files = append(files, inference.PullFile{URL: hfBase + "/" + repo + "/resolve/" + revision + "/" + remote, Path: f.Path})
 	}
-	req := inference.PullRequest{Backend: m.Backend, ModelID: m.ID, Files: files, TotalSize: m.Size}
+	req := inference.PullRequest{ModelID: m.ID, Files: files, TotalSize: m.Size}
 	if hfToken != "" {
 		req.HFToken = &hfToken
 	}
@@ -362,16 +362,12 @@ func (s *Service) runDownload(jobID string, m catalog.Model, rec *core.Record, h
 				msg = "Pull failed"
 			}
 			return fmt.Errorf("%s", msg)
-		case "downloading", "installing_deps":
+		case "downloading":
 			progress := 0.0
 			if ev.Progress != nil {
 				progress = min(*ev.Progress, 99)
 			}
-			label := m.Name + " → " + serverName
-			if ev.Status == "installing_deps" {
-				label = "Installing " + m.BackendDisplayName + " deps → " + serverName
-			}
-			s.jobs.Progress(jobID, progress, label)
+			s.jobs.Progress(jobID, progress, m.Name+" → "+serverName)
 		}
 		return nil
 	})

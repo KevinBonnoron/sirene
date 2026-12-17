@@ -17,11 +17,12 @@ tasks:
   build:
     deps: [common:prepare, generate:syso]
     cmds:
-      - mkdir -p {{.BIN_DIR}}
+      - mkdir -p {{.BIN_DIR}}/native/bin {{.BIN_DIR}}/native/lib
+      - cd ../.. && go build -trimpath -buildvcs=false -o apps/desktop/{{.BIN_DIR}}/native/bin/sirene-inference.exe ./apps/inference
       - go build -tags production -trimpath -buildvcs=false -ldflags="-w -s -H windowsgui {{.LDFLAGS_VERSION}}" -o {{.BIN_DIR}}/{{.APP_NAME}}.exe .
     env:
       GOOS: windows
-      CGO_ENABLED: 0
+      CGO_ENABLED: 1
       GOARCH: '{{.ARCH | default ARCH}}'
 
   package:
@@ -31,9 +32,9 @@ tasks:
     dir: '{{.BIN_DIR}}'
     cmds:
       - rm -f {{.ARCHIVE}}
-      - cmd: powershell Compress-Archive -Force -Path {{.APP_NAME}}.exe -DestinationPath {{.ARCHIVE}}
+      - cmd: powershell Compress-Archive -Force -Path {{.APP_NAME}}.exe,native -DestinationPath {{.ARCHIVE}}
         platforms: [windows]
-      - cmd: zip -q {{.ARCHIVE}} {{.APP_NAME}}.exe
+      - cmd: zip -qr {{.ARCHIVE}} {{.APP_NAME}}.exe native
         platforms: [linux, darwin]
       - echo "packaged {{.BIN_DIR}}/{{.ARCHIVE}}"
 

@@ -3,7 +3,7 @@
 Sirene is split into two Docker images:
 
 - **`ghcr.io/kevinbonnoron/sirene`** - a single Go binary: API + PocketBase + React client
-- **`ghcr.io/kevinbonnoron/sirene-inference`** - Python inference server (FastAPI + uvicorn)
+- **`ghcr.io/kevinbonnoron/sirene-inference`** - Go inference worker with native engines
 
 All model management (download, install check, deletion) is handled by the inference server. The server container only needs persistent storage for the PocketBase database.
 
@@ -30,7 +30,7 @@ curl -sSL https://raw.githubusercontent.com/KevinBonnoron/sirene/main/install.sh
 
 ### Local CPU
 
-Everything runs on the same machine. Backend dependencies (torch, onnxruntime, etc.) are downloaded on demand when you install a model.
+Everything runs on the same machine. Engines ship in the image. Only model weights are downloaded on demand.
 
 ```yaml
 services:
@@ -44,15 +44,15 @@ services:
 
   inference:
     image: ghcr.io/kevinbonnoron/sirene-inference:latest
+    environment:
+      INFERENCE_ALLOW_NO_AUTH: "true"
     volumes:
       - sirene-models:/app/data/models
-      - sirene-packages:/app/data/packages
     restart: unless-stopped
 
 volumes:
   sirene-data:
   sirene-models:
-  sirene-packages:
 ```
 
 ### Local CUDA (NVIDIA GPU)
@@ -62,9 +62,10 @@ Same as above but the inference service uses the CUDA image and requires the [NV
 ```yaml
   inference:
     image: ghcr.io/kevinbonnoron/sirene-inference:cuda
+    environment:
+      INFERENCE_ALLOW_NO_AUTH: "true"
     volumes:
       - sirene-models:/app/data/models
-      - sirene-packages:/app/data/packages
     restart: unless-stopped
     deploy:
       resources:
@@ -117,9 +118,7 @@ The same `install.sh` covers all three modes: `INSTALL_MODE=full` (default - ser
 
 ### Remote Inference (RunPod)
 
-Run the server locally (or on a cheap VPS) and offload inference to a [RunPod](https://www.runpod.io/) GPU pod. This avoids needing a local GPU - model files and Python dependencies live entirely on the pod.
-
-> **Why a Pod and not Serverless?** Sirene's inference service is a long-running HTTP server (FastAPI). RunPod Serverless requires a custom handler format and would cold-start on every request, which is too slow for loading TTS models into GPU memory. A GPU Pod keeps the service running and ready.
+Run the server locally and offload inference to a [RunPod](https://www.runpod.io/) GPU pod. Use a persistent Pod rather than Serverless so the worker can stay running and reuse loaded models.
 
 #### 1. Create a GPU Pod on RunPod
 
@@ -129,7 +128,8 @@ Run the server locally (or on a cheap VPS) and offload inference to a [RunPod](h
 4. Under **Expose HTTP Ports**, add: `8000`
 5. Under **Environment Variables**, add:
    - `INFERENCE_DEVICE` = `cuda`
-6. (Recommended) Attach a **Network Volume** mounted at `/app/data` to persist downloaded models and packages across pod restarts
+   - `INFERENCE_AUTH_TOKEN` = a randomly generated secret
+6. Attach a **Network Volume** mounted at `/app/data` to persist downloaded models across pod restarts
 7. Click **Deploy**
 
 Once the pod is running, RunPod gives you a proxy URL. Find it in the pod's **Connect** tab - it looks like:
@@ -164,7 +164,7 @@ volumes:
   sirene-data:
 ```
 
-Replace `{pod-id}` with your actual pod ID from RunPod.
+Replace `{pod-id}` with your actual pod ID from RunPod. In **Administration → Inference servers**, edit the server and enter the same auth token.
 
 #### Tips
 
@@ -186,8 +186,8 @@ Replace `{pod-id}` with your actual pod ID from RunPod.
 |----------|---------|-------------|
 | `INFERENCE_DEVICE` | `cpu` | `cpu` or `cuda` |
 | `INFERENCE_MODELS_PATH` | `/app/data/models` | Path to model files |
-| `INFERENCE_AUTH_TOKEN` | - | When set, every request (except `/health`) must carry `Authorization: Bearer <token>`. Set automatically by `INSTALL_MODE=inference`; leave unset for trusted-network setups. |
-| `PACKAGES_DIR` | `/app/data/packages` | Persistent dir for lazily installed backend deps |
+| `INFERENCE_AUTH_TOKEN` | - | Required on every request except `/health`. Set automatically by `INSTALL_MODE=inference`. |
+| `INFERENCE_ALLOW_NO_AUTH` | `false` | Allow a tokenless worker only on a trusted, isolated network. Never publish its port. |
 
 ## Volumes
 
@@ -195,9 +195,10 @@ Replace `{pod-id}` with your actual pod ID from RunPod.
 |--------|---------|----------------|-------------|
 | `sirene-data` | server | `/app/db/pb_data` | PocketBase database and uploaded files |
 | `sirene-models` | inference | `/app/data/models` | Downloaded TTS models |
-| `sirene-packages` | inference | `/app/data/packages` | Lazily installed Python backend packages |
 
 ## Upgrading
+
+Upgrade the worker and server together. Read the [model migration instructions](../reference/models) before upgrading. Existing package volumes are no longer mounted and can be kept for rollback.
 
 Migrations run automatically on start and cannot be rolled back: back up the PocketBase data before upgrading. With Compose that is the `sirene-data` volume; with `install.sh` it is the host directory `sirene/data/pb_data` (or `$DATA_DIR/pb_data`) mounted into the container.
 
@@ -221,4 +222,4 @@ The server container runs one process, `sirene serve`, which answers on port 80:
 - `/_/` → PocketBase dashboard
 - `/` → React SPA (embedded in the binary)
 
-The server delegates all model operations (download, install check, deletion) to the inference container via its REST API at `INFERENCE_URL`. Backend Python dependencies (torch, onnxruntime, etc.) are **not** bundled in the image - they are installed on demand into the `sirene-packages` volume the first time a model using that backend is installed.
+All model operations use the worker HTTP API. The worker starts engines internally; only expose its authenticated endpoint, not individual engine ports.

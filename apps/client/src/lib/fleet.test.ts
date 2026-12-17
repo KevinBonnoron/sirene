@@ -9,6 +9,9 @@ describe('acceptsModel', () => {
     expect(acceptsModel(server('all', 'cuda', 0, ['piper', 'fish_audio']), { backend: 'fish_audio', hardware: 'gpu' })).toBe(true);
     expect(acceptsModel(server('all', 'cuda'), { backend: 'fish_audio', hardware: 'gpu' })).toBe(true);
   });
+  test('an empty backend list means the worker runs nothing', () => {
+    expect(acceptsModel(server('all', 'cpu', 0, []), { backend: 'piper', hardware: 'cpu' })).toBe(false);
+  });
   test('a GPU-only model never lands on a CPU worker', () => {
     expect(acceptsModel(server('all', 'cpu'), { backend: 'x', hardware: 'gpu' })).toBe(false);
   });

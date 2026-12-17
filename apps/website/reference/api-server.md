@@ -1,6 +1,6 @@
 # API Server
 
-The Sirene server (Go, built on PocketBase) serves the API under `/api` on the same port as the web UI (8090 in development, 80 in Docker) and acts as the orchestrator. It handles validation, resolves voices/parameters, and forwards inference requests to the FastAPI service.
+The Sirene server (Go, built on PocketBase) serves the API under `/api` on the same port as the web UI (8090 in development, 80 in Docker). It validates requests, resolves voices and parameters, and forwards local inference requests to a worker.
 
 ## Generation
 
@@ -14,16 +14,26 @@ POST /api/generate
 
 ```json
 {
-  "model": "kokoro-v1",
   "input": "Hello, world!",
   "voice": "voice_id",
-  "speed": 1.0,
-  "language": "en",
-  "stream": false
+  "speed": 1.0
 }
 ```
 
-**Response:** `audio/wav` or `audio/pcm` (when `stream: true`)
+**Response:** Buffered audio. Local voices return `audio/wav`; cloud voices use the provider's `Content-Type`.
+
+For a ZONOS3 Mini voice, add `"tuning": { "cfgScale": 1.5 }` to adjust speaker guidance for this take. Valid values are 1 to 3. Omit the field for the default (1.5) or set it to 1 to disable guidance.
+
+### Stream Speech
+
+```http
+POST /api/generate/stream
+```
+
+Send the same body as for `POST /api/generate`. Check `Content-Type` before decoding the response:
+
+- **Local voices:** `application/octet-stream` contains raw signed 16-bit little-endian PCM without a WAV header. Read the sample rate in Hz from `X-Sample-Rate`. `X-Channels` is `1` (mono) and `X-Bits-Per-Sample` is `16`.
+- **Cloud voices:** The server buffers the audio and returns it with the provider's `Content-Type`.
 
 ## Voices
 

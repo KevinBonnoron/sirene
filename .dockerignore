@@ -14,6 +14,7 @@
 data/
 db/pb_data/
 apps/server/bin/
+apps/inference/bin/
 apps/server/tmp/
 apps/server/ui/dist/
 apps/desktop/

@@ -15,8 +15,8 @@ import (
 	"github.com/pocketbase/pocketbase/core"
 	"github.com/pocketbase/pocketbase/tools/filesystem"
 
+	"github.com/KevinBonnoron/sirene/apps/internal/audio"
 	"github.com/KevinBonnoron/sirene/apps/server/internal/apierr"
-	"github.com/KevinBonnoron/sirene/apps/server/internal/audio"
 	"github.com/KevinBonnoron/sirene/apps/server/internal/pbfiles"
 	"github.com/KevinBonnoron/sirene/apps/server/internal/voicezip"
 )

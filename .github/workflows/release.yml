@@ -225,11 +225,19 @@ jobs:
         with:
           version: 3.x
           repo-token: ${{ secrets.GITHUB_TOKEN }}
-      - name: Install GTK and WebKitGTK headers
+      - name: Install Linux dependencies
         if: runner.os == 'Linux'
         run: |
           sudo apt-get update
-          sudo apt-get install -y libgtk-3-dev libwebkit2gtk-4.1-dev
+          sudo apt-get install -y libgtk-3-dev libwebkit2gtk-4.1-dev cmake ninja-build g++ pkg-config espeak-ng ffmpeg sox
+      - name: Install macOS dependencies
+        if: runner.os == 'macOS'
+        run: brew install cmake ninja pkg-config espeak-ng dylibbundler
+      - uses: ilammy/msvc-dev-cmd@0b201ec74fa43914dc39ae48a89fd1d8cb592756 # v1
+        if: runner.os == 'Windows'
+      - name: Build native engines
+        shell: bash
+        run: bash docker/desktop-native.sh apps/desktop/bin/native
       # Only the Windows resource file (icon, manifest) needs the wails3 CLI.
       - name: Install wails3 CLI
         if: runner.os == 'Windows'

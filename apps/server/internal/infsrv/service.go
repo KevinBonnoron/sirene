@@ -271,14 +271,7 @@ func (s *Service) probeAndPersist(ctx context.Context, rec *core.Record) error {
 		Status string `json:"status"`
 	}
 	_ = rec.UnmarshalJSONField("lastHealth", &prev)
-	rec.Set("lastHealth", map[string]any{
-		"at":       time.Now().UTC().Format("2006-01-02T15:04:05.000Z"),
-		"status":   status,
-		"error":    message,
-		"device":   info.Device,
-		"vram":     info.GPUMemory,
-		"backends": info.Backends,
-	})
+	rec.Set("lastHealth", healthRecord(time.Now(), status, message, info))
 	if err := s.app.Save(rec); err != nil {
 		return err
 	}
@@ -286,6 +279,21 @@ func (s *Service) probeAndPersist(ctx context.Context, rec *core.Record) error {
 		s.onOnline(rec.Id)
 	}
 	return nil
+}
+
+// An empty backend list means the worker runs nothing; an absent one means it predates the list. The two must stay distinct in storage.
+func healthRecord(at time.Time, status, message string, info inference.HealthInfo) map[string]any {
+	health := map[string]any{
+		"at":     at.UTC().Format("2006-01-02T15:04:05.000Z"),
+		"status": status,
+		"error":  message,
+		"device": info.Device,
+		"vram":   info.GPUMemory,
+	}
+	if info.Backends != nil {
+		health["backends"] = info.Backends
+	}
+	return health
 }
 
 // A failed probe must not forget what the worker runs on, or a CPU worker would accept GPU models until it comes back.

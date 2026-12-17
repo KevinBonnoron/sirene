@@ -39,4 +39,4 @@ tasks:
 
   clean:
     cmds:
-      - rm -rf {{.BIN_DIR}} internal/launcher/inference_src/src internal/launcher/inference_src/pyproject.toml internal/launcher/inference_src/overrides.txt
+      - rm -rf {{.BIN_DIR}}

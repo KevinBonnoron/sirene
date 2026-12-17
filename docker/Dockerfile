@@ -9,7 +9,6 @@ COPY package.json bun.lock ./
 COPY apps/client/package.json apps/client/
 COPY shared/package.json shared/
 COPY apps/cli/package.json apps/cli/
-COPY apps/inference/package.json apps/inference/
 COPY apps/website/package.json apps/website/
 RUN bun install --frozen-lockfile
 COPY tsconfig.json ./
@@ -29,6 +28,7 @@ WORKDIR /src
 COPY go.mod go.sum ./
 RUN --mount=type=cache,target=/go/pkg/mod go mod download
 COPY apps/server apps/server
+COPY apps/internal apps/internal
 COPY shared/src/types shared/src/types
 COPY --from=client /src/apps/client/dist apps/server/ui/dist
 RUN --mount=type=cache,target=/go/pkg/mod \

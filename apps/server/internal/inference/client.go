@@ -107,8 +107,6 @@ func transportReason(err error) string {
 	return "inference server unreachable"
 }
 
-// FastAPI puts str(exc) in detail and keeps the traceback on its own side, so a 5xx detail
-// is a sentence worth forwarding.
 const maxUpstreamDetail = 300
 
 func upstreamError(op string, res *http.Response, logf func(string, ...any)) error {
@@ -143,6 +141,7 @@ func NewClient(target Target, logf func(string, ...any)) *Client {
 	return &Client{target: target, logf: logf}
 }
 
+// Backends is nil when the worker predates the list and empty when it runs nothing.
 type HealthInfo struct {
 	Device    string   `json:"device"`
 	GPUMemory int64    `json:"gpu_memory"`
@@ -342,7 +341,6 @@ type PullFile struct {
 }
 
 type PullRequest struct {
-	Backend   string     `json:"backend"`
 	ModelID   string     `json:"model_id"`
 	Files     []PullFile `json:"files"`
 	TotalSize int64      `json:"total_size"`
@@ -355,7 +353,6 @@ type PullEvent struct {
 	Message  string   `json:"message"`
 }
 
-// Malformed events are skipped: the worker interleaves download and dependency-install events.
 func (c *Client) PullModel(ctx context.Context, in PullRequest, onEvent func(PullEvent) error) error {
 	ctx, cancel := context.WithTimeout(ctx, pullTimeout)
 	defer cancel()
@@ -479,7 +476,6 @@ func (c *Client) ImportPiper(ctx context.Context, name string, onnx, config File
 	return &out, nil
 }
 
-// Nil pointers serialise as null, which the worker expects for absent optionals.
 type Request struct {
 	Backend            string   `json:"backend"`
 	Text               string   `json:"text"`
@@ -494,6 +490,7 @@ type Request struct {
 	Speed              float64  `json:"speed"`
 	PitchShift         float64  `json:"pitch_shift"`
 	NoiseScale         *float64 `json:"noise_scale"`
+	CFGScale           float64  `json:"cfg_scale,omitempty"`
 	Seed               *int64   `json:"seed"`
 	Language           string   `json:"language"`
 }
@@ -623,7 +620,6 @@ func (c *Client) Transcribe(ctx context.Context, audio io.Reader, filename, cont
 
 var quoteEscaper = strings.NewReplacer("\\", "\\\\", `"`, "\\\"")
 
-// mime/multipart hard-codes application/octet-stream and the worker's /transcribe rejects non-audio/* parts.
 func createFilePart(mw *multipart.Writer, field, filename, contentType string) (io.Writer, error) {
 	h := make(textproto.MIMEHeader)
 	h.Set("Content-Disposition", fmt.Sprintf(`form-data; name="%s"; filename="%s"`, quoteEscaper.Replace(field), quoteEscaper.Replace(filename)))

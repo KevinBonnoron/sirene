@@ -1,70 +1,35 @@
 # Introduction
 
-Sirene is a multi-backend text-to-speech router with a web interface. It provides a single entry point to generate speech via multiple TTS backends with custom voice management via audio samples.
-
-## Tech Stack
-
-| Layer | Technology |
-|-------|------------|
-| JS Runtime | Bun |
-| Task runner | Task (Taskfile) |
-| Server | Go (PocketBase as a framework) |
-| Inference | FastAPI + ONNX Runtime / PyTorch |
-| DB / Realtime / Files | PocketBase |
-| Desktop | Wails v3 (Go) |
-| Frontend | React 19 + Vite + TanStack Router |
-| UI | Tailwind CSS + Radix UI |
-| State | TanStack Query + PocketBase SSE |
-| Linting | Biome |
+Sirene is a self-hosted application for synthesizing speech, cloning voices and transcribing audio. You can run the web app and inference on one machine or put the inference worker on a separate machine, such as a NAS with an NVIDIA GPU.
 
 ## Architecture
 
+| Component | Role |
+|---|---|
+| React client | Manage voices, install models and generate speech |
+| Sirene server | Go API, embedded PocketBase database, user permissions, routing, file storage and history |
+| Inference worker | Go HTTP service managing native inference engines, weights and reference audio |
+
+The web client talks only to the Sirene server. The server selects a worker with the requested model installed. It sends a voice reference when the worker does not already have it cached. The worker streams PCM or returns a WAV file. Sirene stores the result alongside the generation history.
+
+The worker starts its own engines. For Qwen3-TTS it launches `tts-server` on a private loopback port and reuses it across requests. You only configure the worker's HTTP endpoint, normally port 8000. No extra inference port or Python environment is needed.
+
+OpenAI and ElevenLabs requests go directly from the Sirene server to the provider.
+
+## Models
+
+See [Models](../reference/models) for model selection, Qwen3 precision options and upgrade instructions. Available engines depend on the worker platform. See [Docker](./docker) to deploy an inference server separately.
+
+## Source layout
+
+```text
+apps/
+  client/      React client
+  server/      Go API and PocketBase
+  inference/   Go worker and native engines
+  internal/    Shared audio utilities
+  desktop/     Wails desktop application
+  cli/         Command-line client
+  website/     Documentation
+shared/        TypeScript types
 ```
-Client (React)
-  |
-sirene (Go binary, one port)
-  |-- /api/*            --> Sirene routes + PocketBase API (records, files, realtime)
-  |-- /_/               --> PocketBase dashboard
-  '-- /                --> React SPA (embedded)
-        |
-        '-- Inference FastAPI (port 8000, one or many)
-```
-
-### Responsibilities
-
-**Client (React)** - User interface. Connects to PocketBase via SSE for real-time updates (download progress, generation status). Communicates with the Sirene server for actions.
-
-**Server (Go)** - Pure orchestrator, zero inference. Embeds PocketBase as a library: it validates requests, resolves voices and parameters, forwards inference to the Python service and writes results straight into the database.
-
-**Inference (FastAPI)** - All TTS inference. A single PyTorch runtime, one GPU, lazy-loading models, memory cache. Downloads models on demand into a Docker volume.
-
-**PocketBase** - SQLite database, file storage (audio samples, generations), real-time SSE subscriptions and a dashboard at `/_/`, all inside the server binary.
-
-## Monorepo Structure
-
-```
-sirene/
-├── apps/
-│   ├── cli/         # Bun command-line client
-│   ├── client/      # React + Vite + Tailwind
-│   ├── desktop/     # Wails desktop app
-│   ├── inference/   # FastAPI + TTS backends
-│   ├── server/      # Go server on PocketBase
-│   └── website/     # VitePress documentation
-├── shared/          # Shared TypeScript types
-├── db/pb_data/      # Development database (gitignored)
-├── docker/          # Dockerfiles and compose files
-└── data/models/     # Downloaded models (gitignored)
-```
-
-## Supported Backends
-
-| Backend | Voice Cloning | Streaming | Languages |
-|---------|:---:|:---:|---|
-| Kokoro | - | - | EN, FR, JA, KO, ZH |
-| Qwen3-TTS | Yes | - | 10+ languages |
-| F5-TTS | Yes | Yes | Multilingual |
-| Piper | - | - | 26 languages, 40+ voices |
-| CosyVoice | Yes | Yes (~150ms) | 9 languages |
-| Fish Speech S2-Pro | Yes | - | 80+ languages |
-| Chatterbox | Yes | - | EN + 23 languages |

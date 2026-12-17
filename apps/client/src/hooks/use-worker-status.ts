@@ -2,7 +2,7 @@ import { useSyncExternalStore } from 'react';
 import { subscribeToAppEvents } from '@/lib/app-events';
 
 export interface WorkerState {
-  stage: 'pending' | 'python' | 'dependencies' | 'starting' | 'ready' | 'failed';
+  stage: 'pending' | 'starting' | 'ready' | 'failed';
   detail?: string;
   error?: string;
   logFile?: string;

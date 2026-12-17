@@ -1,10 +1,36 @@
 package models
 
-import "testing"
+import (
+	"testing"
+
+	"github.com/pocketbase/pocketbase/core"
+)
+
+func TestServerHealthBackends(t *testing.T) {
+	col := core.NewBaseCollection("inference_servers")
+	col.Fields.Add(&core.JSONField{Name: "lastHealth"})
+	for _, tc := range []struct {
+		name, health string
+		wantNil      bool
+	}{
+		{"absent", `{"status":"online"}`, true},
+		{"null", `{"status":"online","backends":null}`, true},
+		{"empty", `{"status":"online","backends":[]}`, false},
+	} {
+		rec := core.NewRecord(col)
+		rec.Set("lastHealth", tc.health)
+		if _, _, backends := serverHealth(rec); (backends == nil) != tc.wantNil {
+			t.Errorf("%s: backends = %#v, want nil=%v", tc.name, backends, tc.wantNil)
+		}
+	}
+}
 
 func TestKnowsBackend(t *testing.T) {
 	if !KnowsBackend(nil, "fish_audio") {
 		t.Error("a worker without a backend list must not be excluded")
+	}
+	if KnowsBackend([]string{}, "fish_audio") {
+		t.Error("a worker reporting an empty list runs nothing and must be excluded")
 	}
 	if KnowsBackend([]string{"piper", "kokoro"}, "fish_audio") {
 		t.Error("a listed worker missing the backend must be excluded")

@@ -2,95 +2,19 @@ package launcher
 
 import (
 	"context"
-	"crypto/sha256"
-	"embed"
-	"encoding/hex"
 	"errors"
 	"fmt"
-	"io/fs"
 	"net"
 	"net/http"
 	"os"
 	"os/exec"
 	"path/filepath"
+	"runtime"
 	"strconv"
+	"strings"
 	"sync"
 	"time"
 )
-
-// inference_src is filled from ../../../inference by `task desktop:sync:inference`.
-//
-//go:embed all:inference_src
-var inferenceSrc embed.FS
-
-const depsMarker = ".deps-installed"
-
-func SyncSource(p Paths) (string, error) {
-	root, err := fs.Sub(inferenceSrc, "inference_src")
-	if err != nil {
-		return "", err
-	}
-	if _, err := fs.Stat(root, "pyproject.toml"); err != nil {
-		return "", fmt.Errorf("inference source not embedded: run `task desktop:sync:inference` before building")
-	}
-	if err := os.MkdirAll(p.Inference, 0o700); err != nil {
-		return "", err
-	}
-	// Wholesale replace: a file turning into a directory (or back) would otherwise fail every later sync.
-	if err := os.RemoveAll(filepath.Join(p.Inference, "src")); err != nil {
-		return "", err
-	}
-	hasher := sha256.New()
-	err = fs.WalkDir(root, ".", func(path string, d fs.DirEntry, err error) error {
-		if err != nil {
-			return err
-		}
-		target := filepath.Join(p.Inference, filepath.FromSlash(path))
-		if d.IsDir() {
-			return os.MkdirAll(target, 0o755)
-		}
-		data, err := fs.ReadFile(root, path)
-		if err != nil {
-			return err
-		}
-		if path == "pyproject.toml" {
-			hasher.Write(data)
-		}
-		return os.WriteFile(target, data, 0o644)
-	})
-	if err != nil {
-		return "", err
-	}
-	return hex.EncodeToString(hasher.Sum(nil)), nil
-}
-
-// The marker lives with the interpreter so a reinstalled Python starts without it.
-func EnsureDeps(ctx context.Context, p Paths, manifestHash string, logf func(string, ...any)) error {
-	marker := filepath.Join(p.Python, depsMarker)
-	if current, err := os.ReadFile(marker); err == nil && string(current) == manifestHash {
-		return nil
-	}
-	py := p.PythonBin()
-	if err := runLogged(ctx, logf, p.Inference, py, "-m", "ensurepip", "--upgrade"); err != nil {
-		logf("ensurepip failed (pip may already be present): %v", err)
-	}
-	logf("installing inference dependencies (first run, this takes a few minutes)")
-	if err := runLogged(ctx, logf, p.Inference, py, "-m", "pip", "install", "--disable-pip-version-check", "--no-warn-script-location", "--upgrade", "pip"); err != nil {
-		return err
-	}
-	if err := runLogged(ctx, logf, p.Inference, py, "-m", "pip", "install", "--disable-pip-version-check", "--no-warn-script-location", "."); err != nil {
-		return err
-	}
-	return os.WriteFile(marker, []byte(manifestHash), 0o644)
-}
-
-func runLogged(ctx context.Context, logf func(string, ...any), dir string, name string, args ...string) error {
-	cmd := exec.CommandContext(ctx, name, args...)
-	cmd.Dir = dir
-	cmd.Stdout = logWriter{logf}
-	cmd.Stderr = logWriter{logf}
-	return cmd.Run()
-}
 
 type logWriter struct {
 	logf func(string, ...any)
@@ -128,7 +52,6 @@ func (p *Process) Wait() error {
 	return p.err
 }
 
-// Holds the port open until the worker binds it, so nothing else grabs it while Python installs.
 type Reservation struct {
 	listener net.Listener
 }
@@ -152,21 +75,92 @@ func (r *Reservation) Release() {
 	}
 }
 
+func prependPaths(dirs []string, existing string) string {
+	if existing != "" {
+		dirs = append(dirs, existing)
+	}
+	return strings.Join(dirs, string(os.PathListSeparator))
+}
+
+func isDir(path string) bool {
+	info, err := os.Stat(path)
+	return err == nil && info.IsDir()
+}
+
 func Start(ctx context.Context, p Paths, port *Reservation, logf func(string, ...any)) (*Process, error) {
+	executable, err := os.Executable()
+	if err != nil {
+		return nil, err
+	}
+	native := filepath.Join(filepath.Dir(executable), "native")
+	bin := filepath.Join(native, "bin")
+	lib := filepath.Join(native, "lib")
+	name := "sirene-inference"
+	if runtime.GOOS == "windows" {
+		name += ".exe"
+	}
+	worker := os.Getenv("SIRENE_INFERENCE_BINARY")
+	override := worker != ""
+	if override {
+		worker, err = exec.LookPath(worker)
+		if err != nil {
+			return nil, err
+		}
+		worker, err = filepath.Abs(worker)
+		if err != nil {
+			return nil, err
+		}
+	} else {
+		worker = filepath.Join(bin, name)
+		if _, err := os.Stat(worker); os.IsNotExist(err) {
+			worker, err = exec.LookPath(name)
+			if err != nil {
+				return nil, fmt.Errorf("inference worker not found in %s or PATH: %w", bin, err)
+			}
+		}
+	}
 	device := os.Getenv("SIRENE_INFERENCE_DEVICE")
 	if device == "" {
-		device = detectDevice(ctx)
-		logf("inference device: %s", device)
+		device = "cpu"
+		if override {
+			device = detectDevice(ctx)
+		}
 	}
-	cmd := exec.Command(p.PythonBin(), "-m", "uvicorn", "src.main:app", "--host", "127.0.0.1", "--port", strconv.Itoa(port.Port()))
-	cmd.Dir = p.Inference
+	logf("inference device: %s", device)
+	cmd := exec.Command(worker)
+	tools := []string{bin}
+	libraries := []string{lib}
+	data := filepath.Join(native, "share", "espeak-ng-data")
+	if override {
+		dir := filepath.Dir(worker)
+		tools = []string{dir, bin}
+		prefix := dir
+		if filepath.Base(dir) == "bin" {
+			prefix = filepath.Dir(dir)
+		}
+		libraries = []string{dir, filepath.Join(prefix, "lib"), lib}
+		if local := filepath.Join(prefix, "share", "espeak-ng-data"); isDir(local) {
+			data = local
+		}
+	}
+	if runtime.GOOS == "windows" {
+		tools = append(tools, libraries...)
+	}
+	libVar := "LD_LIBRARY_PATH"
+	if runtime.GOOS == "darwin" {
+		libVar = "DYLD_LIBRARY_PATH"
+	}
 	cmd.Env = append(os.Environ(),
+		"PATH="+prependPaths(tools, os.Getenv("PATH")),
+		libVar+"="+prependPaths(libraries, os.Getenv(libVar)),
+		"INFERENCE_HOST=127.0.0.1",
+		"INFERENCE_PORT="+strconv.Itoa(port.Port()),
+		"ESPEAK_DATA_PATH="+data,
 		"INFERENCE_MODELS_PATH="+p.Models,
 		"INFERENCE_CACHE_DIR="+filepath.Join(p.Cache, "prompts"),
 		"INFERENCE_DEVICE="+device,
-		"PACKAGES_DIR="+p.Packages,
+		"INFERENCE_AUTH_TOKEN=",
 		"INFERENCE_ALLOW_NO_AUTH=true",
-		"PYTHONUNBUFFERED=1",
 	)
 	cmd.Stdout = logWriter{logf}
 	cmd.Stderr = logWriter{logf}
@@ -193,29 +187,13 @@ func Start(ctx context.Context, p Paths, port *Reservation, logf func(string, ..
 	return proc, nil
 }
 
-// The stages the window shows while the worker cannot answer yet. The client names each one.
 const (
-	StagePython       = "python"
-	StageDependencies = "dependencies"
-	StageStarting     = "starting"
-	StageReady        = "ready"
+	StageStarting = "starting"
+	StageReady    = "ready"
 )
 
 func Bootstrap(ctx context.Context, p Paths, port *Reservation, logf func(string, ...any), stage func(string)) (*Process, error) {
-	// Start releases it right before binding; this covers every earlier failure.
 	defer port.Release()
-	stage(StagePython)
-	if err := EnsurePython(ctx, p, logf); err != nil {
-		return nil, err
-	}
-	hash, err := SyncSource(p)
-	if err != nil {
-		return nil, err
-	}
-	stage(StageDependencies)
-	if err := EnsureDeps(ctx, p, hash, logf); err != nil {
-		return nil, err
-	}
 	stage(StageStarting)
 	number := port.Port()
 	proc, err := Start(ctx, p, port, logf)

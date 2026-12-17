@@ -24,7 +24,7 @@ set -euo pipefail
 #   SIRENE_REGISTRATION_TOKEN               worker with that Sirene automatically;
 #                  both are printed by Sirene → Administration → Add server
 #   SERVER_NAME    name shown in Sirene (inference mode only - default: hostname)
-#   DATA_DIR       override where models/packages live on disk
+#   DATA_DIR       override where models live on disk
 #                  default: <install dir>/data
 #   CLI_VERSION    pin a specific release tag (cli mode only - default: latest)
 #   PREFIX         install dir for the CLI (cli mode only - default: $HOME/.local/bin)
@@ -387,7 +387,7 @@ esac
 # ── Mode: inference ─────────────────────────────────────────────────────────
 
 if [ "$INSTALL_MODE" = "inference" ]; then
-  mkdir -p "$DATA_DIR_ABS/models" "$DATA_DIR_ABS/packages"
+  mkdir -p "$DATA_DIR_ABS/models"
 
   IMAGE="${IMAGE:-${REPO}-inference:$([ "$DEVICE" = "cuda" ] && echo cuda || echo latest)}"
 
@@ -450,7 +450,6 @@ if [ "$INSTALL_MODE" = "inference" ]; then
     -p "${INFERENCE_PORT}:8000" \
     -e INFERENCE_AUTH_TOKEN="$AUTH_TOKEN" \
     -v "${DATA_DIR_ABS}/models:/app/data/models" \
-    -v "${DATA_DIR_ABS}/packages:/app/data/packages" \
     $GPU_ARGS \
     "${REGISTER_ARGS[@]}" \
     "$IMAGE" >/dev/null
@@ -516,7 +515,7 @@ if [ -d "$DATA_DIR_ABS/pb_data" ] && [ -n "$(ls -A "$DATA_DIR_ABS/pb_data" 2>/de
   PB_DATA_HAS_CONTENT=1
 fi
 mkdir -p "$DATA_DIR_ABS/pb_data"
-[ "$INSTALL_MODE" = "full" ] && mkdir -p "$DATA_DIR_ABS/models" "$DATA_DIR_ABS/packages"
+[ "$INSTALL_MODE" = "full" ] && mkdir -p "$DATA_DIR_ABS/models"
 
 if [ "$PB_DATA_HAS_CONTENT" = "1" ]; then
   printf "${YELLOW}note:${RESET} existing data found at %s - back it up before upgrading,\n" "$DATA_DIR_ABS/pb_data"
@@ -544,7 +543,6 @@ if [ "$INSTALL_MODE" = "full" ]; then
     --restart unless-stopped \
     -e INFERENCE_ALLOW_NO_AUTH=true \
     -v "${DATA_DIR_ABS}/models:/app/data/models" \
-    -v "${DATA_DIR_ABS}/packages:/app/data/packages" \
     $GPU_ARGS \
     "$INFERENCE_IMAGE" >/dev/null
   EFFECTIVE_INFERENCE_URL="http://sirene-inference:8000"

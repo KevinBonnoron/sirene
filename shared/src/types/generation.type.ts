@@ -7,6 +7,7 @@ export interface GenerationTuning {
   speedMultiplier: number;
   /** Absent means unseeded: the worker draws freely and needs no exclusivity. */
   variationSeed?: number;
+  cfgScale?: number;
   prosodyCurve?: Array<[number, number]>;
   wordRates?: Record<string, number>;
 }

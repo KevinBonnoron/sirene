@@ -91,35 +91,31 @@
     "recommended": true
   },
   {
-    "id": "qwen3-tts-1.7B",
-    "name": "Qwen3-TTS 1.7B Base",
-    "backend": "qwen",
+    "id": "qwen3-tts-1.7B-gguf-q8",
+    "name": "Qwen3-TTS 1.7B Base (Q8)",
+    "backend": "qwen_gguf",
     "backendDisplayName": "Qwen",
     "backendDescription": "High-quality multilingual speech synthesis with voice cloning by Alibaba.",
     "description": "Qwen3-TTS by Alibaba - high-quality multilingual speech synthesis with voice cloning.",
-    "repo": "Qwen/Qwen3-TTS-12Hz-1.7B-Base",
+    "repo": "Serveurperso/Qwen3-TTS-GGUF",
     "files": [
-      "model.safetensors",
-      "config.json",
-      "generation_config.json",
-      "tokenizer_config.json",
-      "vocab.json",
-      "merges.txt",
-      "preprocessor_config.json",
-      "speech_tokenizer/config.json",
-      "speech_tokenizer/configuration.json",
-      "speech_tokenizer/model.safetensors",
-      "speech_tokenizer/preprocessor_config.json"
+      {
+        "path": "talker.gguf",
+        "remotePath": "qwen-talker-1.7b-base-Q8_0.gguf"
+      },
+      {
+        "path": "codec.gguf",
+        "remotePath": "qwen-tokenizer-12hz-F32.gguf"
+      }
     ],
-    "size": 4544170364,
+    "size": 2726711360,
     "types": [
       "cloning"
     ],
     "maxReferenceDuration": 30,
-    "supportsInstruct": true,
     "license": "Apache-2.0",
     "commercial": true,
-    "hardware": "gpu",
+    "hardware": "cpu",
     "languages": [
       "zh",
       "en",
@@ -132,30 +128,76 @@
       "es",
       "it"
     ],
-    "recommended": true
+    "recommended": true,
+    "revisions": {
+      "Serveurperso/Qwen3-TTS-GGUF": "b7ee2e8c7459c3bea99da23e3d178125a7d1713c"
+    },
+    "precision": "Q8_0",
+    "variant": "qwen3-tts-1.7B"
   },
   {
-    "id": "qwen3-tts-1.7B-custom-voice",
-    "name": "Qwen3-TTS 1.7B CustomVoice",
-    "backend": "qwen",
+    "id": "qwen3-tts-1.7B-gguf-bf16",
+    "name": "Qwen3-TTS 1.7B Base (BF16)",
+    "backend": "qwen_gguf",
+    "backendDisplayName": "Qwen",
+    "backendDescription": "High-quality multilingual speech synthesis with voice cloning by Alibaba.",
+    "description": "Qwen3-TTS by Alibaba - high-quality multilingual speech synthesis with voice cloning.",
+    "repo": "Serveurperso/Qwen3-TTS-GGUF",
+    "files": [
+      {
+        "path": "talker.gguf",
+        "remotePath": "qwen-talker-1.7b-base-BF16.gguf"
+      },
+      {
+        "path": "codec.gguf",
+        "remotePath": "qwen-tokenizer-12hz-F32.gguf"
+      }
+    ],
+    "size": 4523462720,
+    "types": [
+      "cloning"
+    ],
+    "maxReferenceDuration": 30,
+    "license": "Apache-2.0",
+    "commercial": true,
+    "hardware": "cpu",
+    "languages": [
+      "zh",
+      "en",
+      "ja",
+      "ko",
+      "de",
+      "fr",
+      "ru",
+      "pt",
+      "es",
+      "it"
+    ],
+    "revisions": {
+      "Serveurperso/Qwen3-TTS-GGUF": "b7ee2e8c7459c3bea99da23e3d178125a7d1713c"
+    },
+    "precision": "BF16",
+    "variant": "qwen3-tts-1.7B"
+  },
+  {
+    "id": "qwen3-tts-1.7B-custom-voice-gguf-q8",
+    "name": "Qwen3-TTS 1.7B CustomVoice (Q8)",
+    "backend": "qwen_gguf",
     "backendDisplayName": "Qwen",
     "backendDescription": "High-quality multilingual speech synthesis with voice cloning by Alibaba.",
     "description": "Qwen3-TTS by Alibaba - 9 pre-trained voices with style control.",
-    "repo": "Qwen/Qwen3-TTS-12Hz-1.7B-CustomVoice",
+    "repo": "Serveurperso/Qwen3-TTS-GGUF",
     "files": [
-      "model.safetensors",
-      "config.json",
-      "generation_config.json",
-      "tokenizer_config.json",
-      "vocab.json",
-      "merges.txt",
-      "preprocessor_config.json",
-      "speech_tokenizer/config.json",
-      "speech_tokenizer/configuration.json",
-      "speech_tokenizer/model.safetensors",
-      "speech_tokenizer/preprocessor_config.json"
+      {
+        "path": "talker.gguf",
+        "remotePath": "qwen-talker-1.7b-customvoice-Q8_0.gguf"
+      },
+      {
+        "path": "codec.gguf",
+        "remotePath": "qwen-tokenizer-12hz-F32.gguf"
+      }
     ],
-    "size": 4500000000,
+    "size": 2690097408,
     "types": [
       "preset"
     ],
@@ -200,7 +242,7 @@
     "supportsInstruct": true,
     "license": "Apache-2.0",
     "commercial": true,
-    "hardware": "gpu",
+    "hardware": "cpu",
     "languages": [
       "zh",
       "en",
@@ -212,37 +254,121 @@
       "pt",
       "es",
       "it"
-    ]
+    ],
+    "revisions": {
+      "Serveurperso/Qwen3-TTS-GGUF": "b7ee2e8c7459c3bea99da23e3d178125a7d1713c"
+    },
+    "precision": "Q8_0",
+    "variant": "qwen3-tts-1.7B-custom-voice"
   },
   {
-    "id": "qwen3-tts-1.7B-voice-design",
-    "name": "Qwen3-TTS 1.7B VoiceDesign",
-    "backend": "qwen",
+    "id": "qwen3-tts-1.7B-custom-voice-gguf-bf16",
+    "name": "Qwen3-TTS 1.7B CustomVoice (BF16)",
+    "backend": "qwen_gguf",
+    "backendDisplayName": "Qwen",
+    "backendDescription": "High-quality multilingual speech synthesis with voice cloning by Alibaba.",
+    "description": "Qwen3-TTS by Alibaba - 9 pre-trained voices with style control.",
+    "repo": "Serveurperso/Qwen3-TTS-GGUF",
+    "files": [
+      {
+        "path": "talker.gguf",
+        "remotePath": "qwen-talker-1.7b-customvoice-BF16.gguf"
+      },
+      {
+        "path": "codec.gguf",
+        "remotePath": "qwen-tokenizer-12hz-F32.gguf"
+      }
+    ],
+    "size": 4486848768,
+    "types": [
+      "preset"
+    ],
+    "presetVoices": [
+      {
+        "id": "Vivian",
+        "label": "Vivian"
+      },
+      {
+        "id": "Serena",
+        "label": "Serena"
+      },
+      {
+        "id": "Uncle_Fu",
+        "label": "Uncle Fu"
+      },
+      {
+        "id": "Dylan",
+        "label": "Dylan"
+      },
+      {
+        "id": "Eric",
+        "label": "Eric"
+      },
+      {
+        "id": "Ryan",
+        "label": "Ryan"
+      },
+      {
+        "id": "Aiden",
+        "label": "Aiden"
+      },
+      {
+        "id": "Ono_Anna",
+        "label": "Ono Anna"
+      },
+      {
+        "id": "Sohee",
+        "label": "Sohee"
+      }
+    ],
+    "supportsInstruct": true,
+    "license": "Apache-2.0",
+    "commercial": true,
+    "hardware": "cpu",
+    "languages": [
+      "zh",
+      "en",
+      "ja",
+      "ko",
+      "de",
+      "fr",
+      "ru",
+      "pt",
+      "es",
+      "it"
+    ],
+    "revisions": {
+      "Serveurperso/Qwen3-TTS-GGUF": "b7ee2e8c7459c3bea99da23e3d178125a7d1713c"
+    },
+    "precision": "BF16",
+    "variant": "qwen3-tts-1.7B-custom-voice"
+  },
+  {
+    "id": "qwen3-tts-1.7B-voice-design-gguf-q8",
+    "name": "Qwen3-TTS 1.7B VoiceDesign (Q8)",
+    "backend": "qwen_gguf",
     "backendDisplayName": "Qwen",
     "backendDescription": "High-quality multilingual speech synthesis with voice cloning by Alibaba.",
     "description": "Qwen3-TTS by Alibaba - create voices from natural language descriptions.",
-    "repo": "Qwen/Qwen3-TTS-12Hz-1.7B-VoiceDesign",
+    "repo": "Serveurperso/Qwen3-TTS-GGUF",
     "files": [
-      "model.safetensors",
-      "config.json",
-      "generation_config.json",
-      "tokenizer_config.json",
-      "vocab.json",
-      "merges.txt",
-      "preprocessor_config.json",
-      "speech_tokenizer/config.json",
-      "speech_tokenizer/configuration.json",
-      "speech_tokenizer/model.safetensors",
-      "speech_tokenizer/preprocessor_config.json"
+      {
+        "path": "talker.gguf",
+        "remotePath": "qwen-talker-1.7b-voicedesign-Q8_0.gguf"
+      },
+      {
+        "path": "codec.gguf",
+        "remotePath": "qwen-tokenizer-12hz-F32.gguf"
+      }
     ],
-    "size": 4520000000,
+    "size": 2690096928,
     "types": [
       "design"
     ],
     "supportsInstruct": true,
     "license": "Apache-2.0",
     "commercial": true,
-    "hardware": "gpu",
+    "hardware": "cpu",
     "languages": [
       "zh",
       "en",
@@ -255,38 +381,83 @@
       "es",
       "it"
     ],
-    "recommended": true
+    "recommended": true,
+    "revisions": {
+      "Serveurperso/Qwen3-TTS-GGUF": "b7ee2e8c7459c3bea99da23e3d178125a7d1713c"
+    },
+    "precision": "Q8_0",
+    "variant": "qwen3-tts-1.7B-voice-design"
   },
   {
-    "id": "qwen3-tts-0.6B",
-    "name": "Qwen3-TTS 0.6B Base",
-    "backend": "qwen",
+    "id": "qwen3-tts-1.7B-voice-design-gguf-bf16",
+    "name": "Qwen3-TTS 1.7B VoiceDesign (BF16)",
+    "backend": "qwen_gguf",
+    "backendDisplayName": "Qwen",
+    "backendDescription": "High-quality multilingual speech synthesis with voice cloning by Alibaba.",
+    "description": "Qwen3-TTS by Alibaba - create voices from natural language descriptions.",
+    "repo": "Serveurperso/Qwen3-TTS-GGUF",
+    "files": [
+      {
+        "path": "talker.gguf",
+        "remotePath": "qwen-talker-1.7b-voicedesign-BF16.gguf"
+      },
+      {
+        "path": "codec.gguf",
+        "remotePath": "qwen-tokenizer-12hz-F32.gguf"
+      }
+    ],
+    "size": 4486848288,
+    "types": [
+      "design"
+    ],
+    "supportsInstruct": true,
+    "license": "Apache-2.0",
+    "commercial": true,
+    "hardware": "cpu",
+    "languages": [
+      "zh",
+      "en",
+      "ja",
+      "ko",
+      "de",
+      "fr",
+      "ru",
+      "pt",
+      "es",
+      "it"
+    ],
+    "revisions": {
+      "Serveurperso/Qwen3-TTS-GGUF": "b7ee2e8c7459c3bea99da23e3d178125a7d1713c"
+    },
+    "precision": "BF16",
+    "variant": "qwen3-tts-1.7B-voice-design"
+  },
+  {
+    "id": "qwen3-tts-0.6B-gguf-q8",
+    "name": "Qwen3-TTS 0.6B Base (Q8)",
+    "backend": "qwen_gguf",
     "backendDisplayName": "Qwen",
     "backendDescription": "High-quality multilingual speech synthesis with voice cloning by Alibaba.",
     "description": "Qwen3-TTS by Alibaba - compact 0.6B model for faster inference.",
-    "repo": "Qwen/Qwen3-TTS-12Hz-0.6B-Base",
+    "repo": "Serveurperso/Qwen3-TTS-GGUF",
     "files": [
-      "model.safetensors",
-      "config.json",
-      "generation_config.json",
-      "tokenizer_config.json",
-      "vocab.json",
-      "merges.txt",
-      "preprocessor_config.json",
-      "speech_tokenizer/config.json",
-      "speech_tokenizer/configuration.json",
-      "speech_tokenizer/model.safetensors",
-      "speech_tokenizer/preprocessor_config.json"
+      {
+        "path": "talker.gguf",
+        "remotePath": "qwen-talker-0.6b-base-Q8_0.gguf"
+      },
+      {
+        "path": "codec.gguf",
+        "remotePath": "qwen-tokenizer-12hz-F32.gguf"
+      }
     ],
-    "size": 2516100892,
+    "size": 1639878592,
     "types": [
       "cloning"
     ],
     "maxReferenceDuration": 30,
-    "supportsInstruct": true,
     "license": "Apache-2.0",
     "commercial": true,
-    "hardware": "gpu",
+    "hardware": "cpu",
     "languages": [
       "zh",
       "en",
@@ -298,30 +469,76 @@
       "pt",
       "es",
       "it"
-    ]
+    ],
+    "revisions": {
+      "Serveurperso/Qwen3-TTS-GGUF": "b7ee2e8c7459c3bea99da23e3d178125a7d1713c"
+    },
+    "precision": "Q8_0",
+    "variant": "qwen3-tts-0.6B"
   },
   {
-    "id": "qwen3-tts-0.6B-custom-voice",
-    "name": "Qwen3-TTS 0.6B CustomVoice",
-    "backend": "qwen",
+    "id": "qwen3-tts-0.6B-gguf-bf16",
+    "name": "Qwen3-TTS 0.6B Base (BF16)",
+    "backend": "qwen_gguf",
+    "backendDisplayName": "Qwen",
+    "backendDescription": "High-quality multilingual speech synthesis with voice cloning by Alibaba.",
+    "description": "Qwen3-TTS by Alibaba - compact 0.6B model for faster inference.",
+    "repo": "Serveurperso/Qwen3-TTS-GGUF",
+    "files": [
+      {
+        "path": "talker.gguf",
+        "remotePath": "qwen-talker-0.6b-base-BF16.gguf"
+      },
+      {
+        "path": "codec.gguf",
+        "remotePath": "qwen-tokenizer-12hz-F32.gguf"
+      }
+    ],
+    "size": 2488979392,
+    "types": [
+      "cloning"
+    ],
+    "maxReferenceDuration": 30,
+    "license": "Apache-2.0",
+    "commercial": true,
+    "hardware": "cpu",
+    "languages": [
+      "zh",
+      "en",
+      "ja",
+      "ko",
+      "de",
+      "fr",
+      "ru",
+      "pt",
+      "es",
+      "it"
+    ],
+    "revisions": {
+      "Serveurperso/Qwen3-TTS-GGUF": "b7ee2e8c7459c3bea99da23e3d178125a7d1713c"
+    },
+    "precision": "BF16",
+    "variant": "qwen3-tts-0.6B"
+  },
+  {
+    "id": "qwen3-tts-0.6B-custom-voice-gguf-q8",
+    "name": "Qwen3-TTS 0.6B CustomVoice (Q8)",
+    "backend": "qwen_gguf",
     "backendDisplayName": "Qwen",
     "backendDescription": "High-quality multilingual speech synthesis with voice cloning by Alibaba.",
     "description": "Qwen3-TTS by Alibaba - compact model with 9 pre-trained voices.",
-    "repo": "Qwen/Qwen3-TTS-12Hz-0.6B-CustomVoice",
+    "repo": "Serveurperso/Qwen3-TTS-GGUF",
     "files": [
-      "model.safetensors",
-      "config.json",
-      "generation_config.json",
-      "tokenizer_config.json",
-      "vocab.json",
-      "merges.txt",
-      "preprocessor_config.json",
-      "speech_tokenizer/config.json",
-      "speech_tokenizer/configuration.json",
-      "speech_tokenizer/model.safetensors",
-      "speech_tokenizer/preprocessor_config.json"
+      {
+        "path": "talker.gguf",
+        "remotePath": "qwen-talker-0.6b-customvoice-Q8_0.gguf"
+      },
+      {
+        "path": "codec.gguf",
+        "remotePath": "qwen-tokenizer-12hz-F32.gguf"
+      }
     ],
-    "size": 2500000000,
+    "size": 1615851648,
     "types": [
       "preset"
     ],
@@ -363,10 +580,9 @@
         "label": "Sohee"
       }
     ],
-    "supportsInstruct": true,
     "license": "Apache-2.0",
     "commercial": true,
-    "hardware": "gpu",
+    "hardware": "cpu",
     "languages": [
       "zh",
       "en",
@@ -378,257 +594,93 @@
       "pt",
       "es",
       "it"
-    ]
+    ],
+    "revisions": {
+      "Serveurperso/Qwen3-TTS-GGUF": "b7ee2e8c7459c3bea99da23e3d178125a7d1713c"
+    },
+    "precision": "Q8_0",
+    "variant": "qwen3-tts-0.6B-custom-voice"
   },
   {
-    "id": "f5-tts-default",
-    "name": "F5-TTS",
-    "backend": "f5tts",
-    "backendDisplayName": "F5-TTS",
-    "backendDescription": "Zero-shot voice cloning with high fidelity from reference audio.",
-    "description": "F5-TTS - zero-shot voice cloning with high fidelity from reference audio.",
-    "repo": "SWivid/F5-TTS",
+    "id": "qwen3-tts-0.6B-custom-voice-gguf-bf16",
+    "name": "Qwen3-TTS 0.6B CustomVoice (BF16)",
+    "backend": "qwen_gguf",
+    "backendDisplayName": "Qwen",
+    "backendDescription": "High-quality multilingual speech synthesis with voice cloning by Alibaba.",
+    "description": "Qwen3-TTS by Alibaba - compact model with 9 pre-trained voices.",
+    "repo": "Serveurperso/Qwen3-TTS-GGUF",
     "files": [
-      "F5TTS_v1_Base/model_1250000.safetensors",
-      "F5TTS_v1_Base/vocab.txt"
+      {
+        "path": "talker.gguf",
+        "remotePath": "qwen-talker-0.6b-customvoice-BF16.gguf"
+      },
+      {
+        "path": "codec.gguf",
+        "remotePath": "qwen-tokenizer-12hz-F32.gguf"
+      }
     ],
-    "size": 1348449561,
+    "size": 2464952448,
     "types": [
-      "cloning"
+      "preset"
     ],
-    "maxReferenceDuration": 25,
-    "license": "CC-BY-NC-4.0",
-    "commercial": false,
-    "hardware": "gpu",
-    "languages": [
-      "en",
-      "zh"
-    ]
-  },
-  {
-    "id": "cosyvoice3-0.5B",
-    "name": "CosyVoice3 0.5B",
-    "backend": "cosyvoice",
-    "backendDisplayName": "CosyVoice",
-    "backendDescription": "Fast multilingual voice cloning with streaming by Alibaba (~150ms latency).",
-    "description": "CosyVoice3 by Alibaba - superior voice cloning fidelity, 9 languages, streaming with ~150ms latency.",
-    "repo": "FunAudioLLM/Fun-CosyVoice3-0.5B-2512",
-    "files": [
-      "config.json",
-      "configuration.json",
-      "cosyvoice3.yaml",
-      "campplus.onnx",
-      "flow.pt",
-      "flow.decoder.estimator.fp32.onnx",
-      "hift.pt",
-      "llm.pt",
-      "speech_tokenizer_v3.onnx",
-      "speech_tokenizer_v3.batch.onnx",
-      "CosyVoice-BlankEN/config.json",
-      "CosyVoice-BlankEN/generation_config.json",
-      "CosyVoice-BlankEN/merges.txt",
-      "CosyVoice-BlankEN/model.safetensors",
-      "CosyVoice-BlankEN/tokenizer_config.json",
-      "CosyVoice-BlankEN/vocab.json"
+    "presetVoices": [
+      {
+        "id": "Vivian",
+        "label": "Vivian"
+      },
+      {
+        "id": "Serena",
+        "label": "Serena"
+      },
+      {
+        "id": "Uncle_Fu",
+        "label": "Uncle Fu"
+      },
+      {
+        "id": "Dylan",
+        "label": "Dylan"
+      },
+      {
+        "id": "Eric",
+        "label": "Eric"
+      },
+      {
+        "id": "Ryan",
+        "label": "Ryan"
+      },
+      {
+        "id": "Aiden",
+        "label": "Aiden"
+      },
+      {
+        "id": "Ono_Anna",
+        "label": "Ono Anna"
+      },
+      {
+        "id": "Sohee",
+        "label": "Sohee"
+      }
     ],
-    "size": 7722697664,
-    "types": [
-      "cloning",
-      "design"
-    ],
-    "maxReferenceDuration": 20,
-    "supportsInstruct": true,
     "license": "Apache-2.0",
     "commercial": true,
-    "hardware": "gpu",
+    "hardware": "cpu",
     "languages": [
       "zh",
       "en",
       "ja",
       "ko",
       "de",
-      "es",
       "fr",
-      "it",
-      "ru"
-    ],
-    "recommended": true
-  },
-  {
-    "id": "cosyvoice2-0.5B",
-    "name": "CosyVoice2 0.5B",
-    "backend": "cosyvoice",
-    "backendDisplayName": "CosyVoice",
-    "backendDescription": "Fast multilingual voice cloning with streaming by Alibaba (~150ms latency).",
-    "description": "CosyVoice2 by Alibaba - fast multilingual voice cloning with streaming (~150ms latency).",
-    "repo": "FunAudioLLM/CosyVoice2-0.5B",
-    "files": [
-      "config.json",
-      "configuration.json",
-      "cosyvoice2.yaml",
-      "campplus.onnx",
-      "flow.pt",
-      "flow.decoder.estimator.fp32.onnx",
-      "hift.pt",
-      "llm.pt",
-      "speech_tokenizer_v2.onnx",
-      "speech_tokenizer_v2.batch.onnx",
-      "CosyVoice-BlankEN/config.json",
-      "CosyVoice-BlankEN/generation_config.json",
-      "CosyVoice-BlankEN/merges.txt",
-      "CosyVoice-BlankEN/model.safetensors",
-      "CosyVoice-BlankEN/tokenizer_config.json",
-      "CosyVoice-BlankEN/vocab.json"
-    ],
-    "size": 4850000000,
-    "types": [
-      "cloning",
-      "design"
-    ],
-    "maxReferenceDuration": 20,
-    "supportsInstruct": true,
-    "license": "Apache-2.0",
-    "commercial": true,
-    "hardware": "gpu",
-    "languages": [
-      "zh",
-      "en",
-      "ja",
-      "ko",
-      "de",
-      "es",
-      "fr",
-      "it",
-      "ru"
-    ],
-    "legacy": true
-  },
-  {
-    "id": "fish-speech-s2-pro",
-    "name": "Fish Speech S2-Pro",
-    "backend": "fish_audio",
-    "backendDisplayName": "Fish Speech",
-    "backendDescription": "Multilingual voice cloning with inline emotion and prosody control by Fish Audio.",
-    "description": "Fish Speech S2-Pro by Fish Audio - zero-shot voice cloning in 80+ languages with free-form [emotion] tags inside the text.",
-    "repo": "fishaudio/s2-pro",
-    "files": [
-      "config.json",
-      "codec.pth",
-      "model.safetensors.index.json",
-      "model-00001-of-00002.safetensors",
-      "model-00002-of-00002.safetensors",
-      "special_tokens_map.json",
-      "tokenizer.json",
-      "tokenizer_config.json",
-      "chat_template.jinja"
-    ],
-    "size": 11008068049,
-    "types": [
-      "cloning"
-    ],
-    "maxReferenceDuration": 25,
-    "supportsEffects": true,
-    "license": "Fish Audio Research License",
-    "commercial": false,
-    "hardware": "gpu",
-    "minVram": 24,
-    "languages": [
-      "en",
-      "zh",
-      "ja",
-      "de",
-      "fr",
-      "es",
-      "ko",
-      "ar",
       "ru",
-      "nl",
-      "it",
-      "pl",
       "pt",
-      "tr",
-      "sv",
-      "hi",
-      "vi",
-      "th"
-    ]
-  },
-  {
-    "id": "chatterbox-en",
-    "name": "Chatterbox English",
-    "backend": "chatterbox",
-    "backendDisplayName": "Chatterbox",
-    "backendDescription": "Zero-shot voice cloning with emotion control by Resemble AI (0.5B Llama).",
-    "description": "Chatterbox by Resemble AI - high-quality English zero-shot voice cloning with emotion control (0.5B Llama).",
-    "repo": "ResembleAI/chatterbox",
-    "files": [
-      "t3_cfg.safetensors",
-      "s3gen.safetensors",
-      "ve.safetensors",
-      "tokenizer.json",
-      "conds.pt"
-    ],
-    "size": 3250000000,
-    "types": [
-      "cloning"
-    ],
-    "maxReferenceDuration": 25,
-    "license": "MIT",
-    "commercial": true,
-    "hardware": "gpu",
-    "languages": [
-      "en"
-    ]
-  },
-  {
-    "id": "chatterbox-multilingual",
-    "name": "Chatterbox Multilingual",
-    "backend": "chatterbox",
-    "backendDisplayName": "Chatterbox",
-    "backendDescription": "Zero-shot voice cloning with emotion control by Resemble AI (0.5B Llama).",
-    "description": "Chatterbox by Resemble AI - zero-shot voice cloning in 23 languages with emotion control (0.5B Llama).",
-    "repo": "ResembleAI/chatterbox",
-    "files": [
-      "t3_mtl23ls_v2.safetensors",
-      "s3gen.pt",
-      "ve.pt",
-      "grapheme_mtl_merged_expanded_v1.json",
-      "Cangjie5_TC.json",
-      "conds.pt"
-    ],
-    "size": 3400000000,
-    "types": [
-      "cloning"
-    ],
-    "maxReferenceDuration": 25,
-    "license": "MIT",
-    "commercial": true,
-    "hardware": "gpu",
-    "languages": [
-      "ar",
-      "da",
-      "de",
-      "el",
-      "en",
       "es",
-      "fi",
-      "fr",
-      "he",
-      "hi",
-      "it",
-      "ja",
-      "ko",
-      "ms",
-      "nl",
-      "no",
-      "pl",
-      "pt",
-      "ru",
-      "sv",
-      "sw",
-      "tr",
-      "zh"
-    ]
+      "it"
+    ],
+    "revisions": {
+      "Serveurperso/Qwen3-TTS-GGUF": "b7ee2e8c7459c3bea99da23e3d178125a7d1713c"
+    },
+    "precision": "BF16",
+    "variant": "qwen3-tts-0.6B-custom-voice"
   },
   {
     "id": "piper-ar_JO-kareem-medium",
@@ -1387,185 +1439,6 @@
     ]
   },
   {
-    "id": "voxtral-4b-tts-2603",
-    "name": "Voxtral 4B TTS",
-    "backend": "voxtral",
-    "backendDisplayName": "Voxtral",
-    "backendDescription": "High-quality multilingual TTS by Mistral AI with voice cloning. Requires ≥16 GB VRAM and vLLM.",
-    "description": "Voxtral 4B TTS - 20 preset voices, 9 languages, voice cloning, ~70ms latency. CC BY-NC 4.0.",
-    "repo": "mistralai/Voxtral-4B-TTS-2603",
-    "files": [
-      "consolidated.safetensors",
-      "params.json",
-      "tekken.json",
-      "voice_embedding/ar_male.pt",
-      "voice_embedding/de_female.pt",
-      "voice_embedding/de_male.pt",
-      "voice_embedding/es_female.pt",
-      "voice_embedding/es_male.pt",
-      "voice_embedding/fr_female.pt",
-      "voice_embedding/fr_male.pt",
-      "voice_embedding/hi_female.pt",
-      "voice_embedding/hi_male.pt",
-      "voice_embedding/it_female.pt",
-      "voice_embedding/it_male.pt",
-      "voice_embedding/nl_female.pt",
-      "voice_embedding/nl_male.pt",
-      "voice_embedding/pt_female.pt",
-      "voice_embedding/pt_male.pt",
-      "voice_embedding/casual_female.pt",
-      "voice_embedding/casual_male.pt",
-      "voice_embedding/cheerful_female.pt",
-      "voice_embedding/neutral_female.pt",
-      "voice_embedding/neutral_male.pt"
-    ],
-    "size": 8060000000,
-    "types": [
-      "preset",
-      "cloning"
-    ],
-    "presetVoices": [
-      {
-        "id": "casual_female",
-        "label": "Casual (F)"
-      },
-      {
-        "id": "casual_male",
-        "label": "Casual (M)"
-      },
-      {
-        "id": "neutral_female",
-        "label": "Neutral (F)"
-      },
-      {
-        "id": "neutral_male",
-        "label": "Neutral (M)"
-      },
-      {
-        "id": "cheerful_female",
-        "label": "Cheerful (F)"
-      },
-      {
-        "id": "fr_female",
-        "label": "French (F)"
-      },
-      {
-        "id": "fr_male",
-        "label": "French (M)"
-      },
-      {
-        "id": "de_female",
-        "label": "German (F)"
-      },
-      {
-        "id": "de_male",
-        "label": "German (M)"
-      },
-      {
-        "id": "es_female",
-        "label": "Spanish (F)"
-      },
-      {
-        "id": "es_male",
-        "label": "Spanish (M)"
-      },
-      {
-        "id": "it_female",
-        "label": "Italian (F)"
-      },
-      {
-        "id": "it_male",
-        "label": "Italian (M)"
-      },
-      {
-        "id": "pt_female",
-        "label": "Portuguese (F)"
-      },
-      {
-        "id": "pt_male",
-        "label": "Portuguese (M)"
-      },
-      {
-        "id": "nl_female",
-        "label": "Dutch (F)"
-      },
-      {
-        "id": "nl_male",
-        "label": "Dutch (M)"
-      },
-      {
-        "id": "hi_female",
-        "label": "Hindi (F)"
-      },
-      {
-        "id": "hi_male",
-        "label": "Hindi (M)"
-      },
-      {
-        "id": "ar_male",
-        "label": "Arabic (M)"
-      }
-    ],
-    "license": "CC-BY-NC-4.0",
-    "commercial": false,
-    "hardware": "gpu",
-    "minVram": 16,
-    "languages": [
-      "en",
-      "fr",
-      "es",
-      "de",
-      "it",
-      "pt",
-      "nl",
-      "ar",
-      "hi"
-    ]
-  },
-  {
-    "id": "higgs-audio-v2-3B",
-    "name": "Higgs Audio V2 3B",
-    "backend": "higgs_audio",
-    "backendDisplayName": "Higgs Audio",
-    "backendDescription": "High-quality multilingual TTS by Boson AI with voice cloning.",
-    "description": "Higgs Audio V2 - 3B parameter model with zero-shot voice cloning and 50+ languages.",
-    "repo": "bosonai/higgs-tts-2-3b-base",
-    "revisions": {
-      "bosonai/higgs-tts-2-3b-base": "10840182ca4ad5d9d9113b60b9bb3c1ef1ba3f84",
-      "bosonai/higgs-audio-v2-tokenizer": "9d4988fbd4ad07b4cac3a5fa462741a41810dbec"
-    },
-    "files": [
-      "config.json",
-      "generation_config.json",
-      "model.safetensors.index.json",
-      "model-00001-of-00003.safetensors",
-      "model-00002-of-00003.safetensors",
-      "model-00003-of-00003.safetensors",
-      "special_tokens_map.json",
-      "tokenizer.json",
-      "tokenizer_config.json",
-      {
-        "path": "tokenizer/config.json",
-        "repo": "bosonai/higgs-audio-v2-tokenizer",
-        "remotePath": "config.json"
-      },
-      {
-        "path": "tokenizer/model.pth",
-        "repo": "bosonai/higgs-audio-v2-tokenizer",
-        "remotePath": "model.pth"
-      }
-    ],
-    "size": 12365856277,
-    "types": [
-      "cloning"
-    ],
-    "maxReferenceDuration": 25,
-    "supportsInstruct": true,
-    "license": "Boson Higgs Audio 2 Community",
-    "commercial": true,
-    "hardware": "gpu"
-  },
-  {
     "id": "openai-tts-v1",
     "name": "OpenAI TTS",
     "backend": "openai",
@@ -1653,20 +1526,20 @@
     "commercial": true
   },
   {
-    "id": "whisper-tiny",
+    "id": "whisper-ggml-tiny",
     "name": "Whisper Tiny",
     "backend": "whisper",
     "backendDisplayName": "Whisper",
     "backendDescription": "Speech-to-text transcription, from fast/lightweight to high accuracy.",
     "description": "Whisper Tiny - fastest transcription model, lower accuracy. Good for quick drafts.",
-    "repo": "Systran/faster-whisper-tiny",
+    "repo": "ggerganov/whisper.cpp",
     "files": [
-      "config.json",
-      "model.bin",
-      "tokenizer.json",
-      "vocabulary.txt"
+      {
+        "path": "model.bin",
+        "remotePath": "ggml-tiny.bin"
+      }
     ],
-    "size": 75000000,
+    "size": 77691713,
     "types": [
       "transcription"
     ],
@@ -1675,23 +1548,26 @@
     "hardware": "cpu",
     "languages": [
       "*"
-    ]
+    ],
+    "revisions": {
+      "ggerganov/whisper.cpp": "5359861c739e955e79d9a303bcbc70fb988958b1"
+    }
   },
   {
-    "id": "whisper-base",
+    "id": "whisper-ggml-base",
     "name": "Whisper Base",
     "backend": "whisper",
     "backendDisplayName": "Whisper",
     "backendDescription": "Speech-to-text transcription, from fast/lightweight to high accuracy.",
     "description": "Whisper Base - good balance of speed and accuracy for general transcription.",
-    "repo": "Systran/faster-whisper-base",
+    "repo": "ggerganov/whisper.cpp",
     "files": [
-      "config.json",
-      "model.bin",
-      "tokenizer.json",
-      "vocabulary.txt"
+      {
+        "path": "model.bin",
+        "remotePath": "ggml-base.bin"
+      }
     ],
-    "size": 145000000,
+    "size": 147951465,
     "types": [
       "transcription"
     ],
@@ -1701,23 +1577,26 @@
     "languages": [
       "*"
     ],
-    "recommended": true
+    "recommended": true,
+    "revisions": {
+      "ggerganov/whisper.cpp": "5359861c739e955e79d9a303bcbc70fb988958b1"
+    }
   },
   {
-    "id": "whisper-small",
+    "id": "whisper-ggml-small",
     "name": "Whisper Small",
     "backend": "whisper",
     "backendDisplayName": "Whisper",
     "backendDescription": "Speech-to-text transcription, from fast/lightweight to high accuracy.",
     "description": "Whisper Small - improved accuracy for multilingual transcription.",
-    "repo": "Systran/faster-whisper-small",
+    "repo": "ggerganov/whisper.cpp",
     "files": [
-      "config.json",
-      "model.bin",
-      "tokenizer.json",
-      "vocabulary.txt"
+      {
+        "path": "model.bin",
+        "remotePath": "ggml-small.bin"
+      }
     ],
-    "size": 465000000,
+    "size": 487601967,
     "types": [
       "transcription"
     ],
@@ -1726,23 +1605,26 @@
     "hardware": "cpu",
     "languages": [
       "*"
-    ]
+    ],
+    "revisions": {
+      "ggerganov/whisper.cpp": "5359861c739e955e79d9a303bcbc70fb988958b1"
+    }
   },
   {
-    "id": "whisper-medium",
+    "id": "whisper-ggml-medium",
     "name": "Whisper Medium",
     "backend": "whisper",
     "backendDisplayName": "Whisper",
     "backendDescription": "Speech-to-text transcription, from fast/lightweight to high accuracy.",
     "description": "Whisper Medium - high accuracy transcription, requires more resources.",
-    "repo": "Systran/faster-whisper-medium",
+    "repo": "ggerganov/whisper.cpp",
     "files": [
-      "config.json",
-      "model.bin",
-      "tokenizer.json",
-      "vocabulary.txt"
+      {
+        "path": "model.bin",
+        "remotePath": "ggml-medium.bin"
+      }
     ],
-    "size": 1500000000,
+    "size": 1533763059,
     "types": [
       "transcription"
     ],
@@ -1751,24 +1633,26 @@
     "hardware": "gpu",
     "languages": [
       "*"
-    ]
+    ],
+    "revisions": {
+      "ggerganov/whisper.cpp": "5359861c739e955e79d9a303bcbc70fb988958b1"
+    }
   },
   {
-    "id": "whisper-large-v3",
+    "id": "whisper-ggml-large-v3",
     "name": "Whisper Large v3",
     "backend": "whisper",
     "backendDisplayName": "Whisper",
     "backendDescription": "Speech-to-text transcription, from fast/lightweight to high accuracy.",
     "description": "Whisper Large v3 - best accuracy, multilingual. Requires significant GPU memory.",
-    "repo": "Systran/faster-whisper-large-v3",
+    "repo": "ggerganov/whisper.cpp",
     "files": [
-      "config.json",
-      "model.bin",
-      "preprocessor_config.json",
-      "tokenizer.json",
-      "vocabulary.json"
+      {
+        "path": "model.bin",
+        "remotePath": "ggml-large-v3.bin"
+      }
     ],
-    "size": 3090835702,
+    "size": 3095033483,
     "types": [
       "transcription"
     ],
@@ -1777,6 +1661,260 @@
     "hardware": "gpu",
     "languages": [
       "*"
+    ],
+    "revisions": {
+      "ggerganov/whisper.cpp": "5359861c739e955e79d9a303bcbc70fb988958b1"
+    }
+  },
+  {
+    "id": "omnivoice-gguf-q8",
+    "name": "OmniVoice Q8",
+    "backend": "omnivoice",
+    "backendDisplayName": "OmniVoice",
+    "backendDescription": "Multilingual speech synthesis and voice cloning with a reference transcript.",
+    "description": "OmniVoice GGUF with Q8 backbone and F32 audio tokenizer.",
+    "repo": "Serveurperso/OmniVoice-GGUF",
+    "revisions": {
+      "Serveurperso/OmniVoice-GGUF": "017094167b5c9ed565a5076ac9b3b93c5ecf5c73"
+    },
+    "files": [
+      "omnivoice-base-Q8_0.gguf",
+      "omnivoice-tokenizer-F32.gguf"
+    ],
+    "size": 1390695712,
+    "types": [
+      "cloning"
+    ],
+    "maxReferenceDuration": 30,
+    "supportsInstruct": true,
+    "license": "CC-BY-NC-4.0",
+    "commercial": false,
+    "hardware": "cpu",
+    "languages": [
+      "en",
+      "fr",
+      "de",
+      "es",
+      "it",
+      "pt",
+      "zh",
+      "ja",
+      "ko",
+      "ru",
+      "hi",
+      "ar"
     ]
+  },
+  {
+    "id": "zonos3-mini-gguf",
+    "name": "ZONOS3 Mini",
+    "backend": "zonos3",
+    "backendDisplayName": "ZONOS3",
+    "backendDescription": "Multilingual speech synthesis and voice cloning with GGML.",
+    "description": "ZONOS3 Mini with quantized backbone, speaker encoder, audio encoder and decoder, and SSL teacher for voice cloning.",
+    "repo": "Zyphra/ZONOS3-Mini",
+    "revisions": {
+      "Zyphra/ZONOS3-Mini": "2921b8821772b0bd10a04456863d21abf9d2f283"
+    },
+    "files": [
+      "gguf/backbone-ptq.gguf",
+      "gguf/spk-encoder.gguf",
+      "gguf/zac-keep2.gguf",
+      "gguf/zac-encoder.gguf",
+      "gguf/ssl-teacher.gguf"
+    ],
+    "size": 6744208160,
+    "types": [
+      "cloning"
+    ],
+    "maxReferenceDuration": 60,
+    "license": "Apache-2.0",
+    "commercial": true,
+    "hardware": "cpu",
+    "languages": [
+      "en",
+      "fr",
+      "de",
+      "es",
+      "it",
+      "pt",
+      "zh",
+      "ko",
+      "hi",
+      "te"
+    ]
+  },
+  {
+    "id": "chatterbox-v3-native",
+    "name": "Chatterbox Native",
+    "backend": "chatterbox_native",
+    "backendDisplayName": "Chatterbox",
+    "backendDescription": "English voice cloning with native inference.",
+    "description": "English voice cloning with Chatterbox. Cloned speech includes a spoken AI disclosure; set INFERENCE_REFERENCE_RIGHTS_CONFIRMED=true to confirm you have rights to use the reference voice.",
+    "repo": "cstr/chatterbox-GGUF",
+    "files": [
+      "chatterbox-v3-t3-q8_0.gguf",
+      "chatterbox-v3-s3gen-q8_0.gguf"
+    ],
+    "size": 1003876864,
+    "types": [
+      "cloning"
+    ],
+    "maxReferenceDuration": 25,
+    "license": "MIT",
+    "commercial": true,
+    "hardware": "gpu",
+    "languages": [
+      "en"
+    ],
+    "revisions": {
+      "cstr/chatterbox-GGUF": "c45504bb8d55473a2213db17ec472ed11b69056a"
+    }
+  },
+  {
+    "id": "cosyvoice3-native",
+    "name": "CosyVoice3 Native",
+    "backend": "cosyvoice_native",
+    "backendDisplayName": "CosyVoice",
+    "backendDescription": "Voice cloning with native CosyVoice3 inference.",
+    "description": "English voice cloning with CosyVoice3. Provide an exact reference transcript. Cloned speech includes a spoken AI disclosure; set INFERENCE_REFERENCE_RIGHTS_CONFIRMED=true to confirm you have rights to use the reference voice.",
+    "repo": "cstr/cosyvoice3-0.5b-2512-GGUF",
+    "files": [
+      "cosyvoice3-llm-q4_k.gguf",
+      "cosyvoice3-flow-q8_0.gguf",
+      "cosyvoice3-hift-f16.gguf",
+      "cosyvoice3-s3tok-f16.gguf",
+      "cosyvoice3-campplus-f16.gguf",
+      "cosyvoice3-voices.gguf"
+    ],
+    "size": 1285471040,
+    "types": [
+      "cloning"
+    ],
+    "maxReferenceDuration": 20,
+    "license": "Apache-2.0",
+    "commercial": true,
+    "hardware": "cpu",
+    "languages": [
+      "en"
+    ],
+    "revisions": {
+      "cstr/cosyvoice3-0.5b-2512-GGUF": "aa0ea5eb7279bcf54668bcbaa7348019de7d7178"
+    }
+  },
+  {
+    "id": "voxtral-4b-tts-native",
+    "name": "Voxtral 4B TTS Native",
+    "backend": "voxtral_native",
+    "backendDisplayName": "Voxtral",
+    "backendDescription": "Multilingual preset voice synthesis with native inference.",
+    "description": "Voxtral 4B TTS with 20 preset voices in nine languages.",
+    "repo": "cstr/voxtral-4b-tts-GGUF",
+    "files": [
+      "voxtral-4b-tts-q4_k.gguf"
+    ],
+    "size": 2353230080,
+    "types": [
+      "preset"
+    ],
+    "presetVoices": [
+      {
+        "id": "casual_female",
+        "label": "Casual (F)"
+      },
+      {
+        "id": "casual_male",
+        "label": "Casual (M)"
+      },
+      {
+        "id": "neutral_female",
+        "label": "Neutral (F)"
+      },
+      {
+        "id": "neutral_male",
+        "label": "Neutral (M)"
+      },
+      {
+        "id": "cheerful_female",
+        "label": "Cheerful (F)"
+      },
+      {
+        "id": "fr_female",
+        "label": "French (F)"
+      },
+      {
+        "id": "fr_male",
+        "label": "French (M)"
+      },
+      {
+        "id": "de_female",
+        "label": "German (F)"
+      },
+      {
+        "id": "de_male",
+        "label": "German (M)"
+      },
+      {
+        "id": "es_female",
+        "label": "Spanish (F)"
+      },
+      {
+        "id": "es_male",
+        "label": "Spanish (M)"
+      },
+      {
+        "id": "it_female",
+        "label": "Italian (F)"
+      },
+      {
+        "id": "it_male",
+        "label": "Italian (M)"
+      },
+      {
+        "id": "pt_female",
+        "label": "Portuguese (F)"
+      },
+      {
+        "id": "pt_male",
+        "label": "Portuguese (M)"
+      },
+      {
+        "id": "nl_female",
+        "label": "Dutch (F)"
+      },
+      {
+        "id": "nl_male",
+        "label": "Dutch (M)"
+      },
+      {
+        "id": "hi_female",
+        "label": "Hindi (F)"
+      },
+      {
+        "id": "hi_male",
+        "label": "Hindi (M)"
+      },
+      {
+        "id": "ar_male",
+        "label": "Arabic (M)"
+      }
+    ],
+    "license": "CC-BY-NC-4.0",
+    "commercial": false,
+    "hardware": "cpu",
+    "languages": [
+      "en",
+      "fr",
+      "es",
+      "de",
+      "it",
+      "pt",
+      "nl",
+      "ar",
+      "hi"
+    ],
+    "revisions": {
+      "cstr/voxtral-4b-tts-GGUF": "aec6a93fb3a1dcb6c71ead7132ecc97a0a42cfa6"
+    }
   }
 ]

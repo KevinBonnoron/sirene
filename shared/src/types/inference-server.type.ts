@@ -10,7 +10,7 @@ export interface InferenceServerHealth {
   device?: string;
   /** Total memory of the worker's first GPU in bytes; 0 without a GPU. */
   vram?: number;
-  /** Backends the worker can run; absent on workers predating the list. */
+  /** Backends the worker can run; an empty list means none, absent means a worker predating the list. */
   backends?: string[];
 }
 

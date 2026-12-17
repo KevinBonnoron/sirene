@@ -14,9 +14,7 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  # checkout leaves the workflow token in .git/config by default, and every job here runs
-  # repository code — package install scripts, go test, pytest. Nothing in this workflow
-  # pushes, so none of them need it.
+  # Checkout credentials are not needed by these jobs.
   client:
     runs-on: ubuntu-latest
     steps:
@@ -50,7 +48,7 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y libgtk-3-dev libwebkit2gtk-4.1-dev
       - name: Formatting
-        run: test -z "$(gofmt -l apps/server apps/desktop)" || { gofmt -l apps/server apps/desktop; exit 1; }
+        run: test -z "$(gofmt -l apps/server apps/desktop apps/inference apps/internal)" || { gofmt -l apps/server apps/desktop apps/inference apps/internal; exit 1; }
       - name: Vet
         run: go vet -tags gtk3 ./...
       - name: Test
@@ -58,36 +56,21 @@ jobs:
       - name: Build apps/server
         run: CGO_ENABLED=0 go build -o /tmp/sirene ./apps/server/cmd/sirene
       - name: Build apps/desktop
-        run: |
-          mkdir -p apps/desktop/internal/launcher/inference_src
-          cp -r apps/inference/src apps/desktop/internal/launcher/inference_src/src
-          cp apps/inference/pyproject.toml apps/inference/overrides.txt apps/desktop/internal/launcher/inference_src/
-          CGO_ENABLED=1 go build -tags gtk3 -o /tmp/sirene-desktop ./apps/desktop
+        run: CGO_ENABLED=1 go build -tags gtk3 -o /tmp/sirene-desktop ./apps/desktop
 
-  # The worker is the most concurrent and least typed part of the codebase and had no
-  # check of any kind. Backends import their runtime dependencies lazily, inside the
-  # methods that use them, so the base install is enough to catch one that stopped
-  # importing — no torch, no CUDA, a few seconds.
   inference:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           persist-credentials: false
-      - uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97 # v7.0.0
+      - uses: actions/setup-go@40f1582b2485089dde7abd97c1529aa768e1baff # v5
         with:
-          python-version: '3.11'
-      - name: Install
-        run: |
-          python -m pip install --upgrade pip
-          python -m pip install -e "./apps/inference[dev]"
-      - name: Ruff
-        run: |
-          ruff check apps/inference
-          ruff format --check apps/inference
+          go-version-file: go.mod
+      - name: Build
+        run: CGO_ENABLED=1 go build -o /tmp/sirene-inference ./apps/inference
       - name: Test
-        working-directory: apps/inference
-        run: python -m pytest tests
+        run: CGO_ENABLED=1 go test ./apps/inference/...
 
   # Not filtered on apps/website/**: the build is short, and a dead link can be
   # introduced by a page that moves as easily as by the page that points at it.
@@ -136,6 +119,9 @@ jobs:
           filters: |
             inference:
               - 'apps/inference/**'
+              - 'apps/internal/**'
+              - 'go.mod'
+              - 'go.sum'
               - 'docker/Dockerfile.inference'
       - if: steps.changes.outputs.inference == 'true'
         uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1

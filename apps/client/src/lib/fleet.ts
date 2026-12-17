@@ -5,7 +5,7 @@ const GIB = 1024 ** 3;
 // Mirrors models.Accepts on the server: the policy, then the device, then the documented VRAM floor.
 export function acceptsModel(server: Pick<InferenceServer, 'syncPolicy' | 'lastHealth'>, catalog: Pick<CatalogModel, 'hardware' | 'minVram' | 'backend'>): boolean {
   const backends = server.lastHealth.backends;
-  if (backends && backends.length > 0 && !backends.includes(catalog.backend)) {
+  if (backends && !backends.includes(catalog.backend)) {
     return false;
   }
   const hardware = catalog.hardware ?? 'cpu';

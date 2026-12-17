@@ -14,6 +14,8 @@ export interface CatalogModel {
   backend: string;
   backendDisplayName: string;
   backendDescription: string;
+  precision?: 'Q8_0' | 'BF16';
+  variant?: string;
   description: string;
   repo: string;
   revisions?: Record<string, string>;

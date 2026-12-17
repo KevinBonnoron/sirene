@@ -60,6 +60,8 @@ type Model struct {
 	Description          string            `json:"description"`
 	Repo                 string            `json:"repo"`
 	Revisions            map[string]string `json:"revisions,omitempty"`
+	Variant              string            `json:"variant,omitempty"`
+	Precision            string            `json:"precision,omitempty"`
 	Files                []CatalogFile     `json:"files"`
 	Size                 int64             `json:"size"`
 	Types                []string          `json:"types"`

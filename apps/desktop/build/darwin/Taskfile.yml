@@ -7,7 +7,8 @@ tasks:
   build:
     deps: [common:prepare]
     cmds:
-      - mkdir -p {{.BIN_DIR}}
+      - mkdir -p {{.BIN_DIR}}/native/bin {{.BIN_DIR}}/native/lib
+      - cd ../.. && go build -trimpath -buildvcs=false -o apps/desktop/{{.BIN_DIR}}/native/bin/sirene-inference ./apps/inference
       - go build -tags production -trimpath -buildvcs=false -ldflags="-w -s {{.LDFLAGS_VERSION}}" -o {{.BIN_DIR}}/{{.APP_NAME}} .
     env:
       GOOS: darwin
@@ -26,6 +27,7 @@ tasks:
       - mkdir -p {{.APP}}/Contents/MacOS {{.APP}}/Contents/Resources
       - cp build/darwin/icons.icns {{.APP}}/Contents/Resources/
       - cp {{.BIN_DIR}}/{{.APP_NAME}} {{.APP}}/Contents/MacOS/
+      - cp -R {{.BIN_DIR}}/native {{.APP}}/Contents/MacOS/
       - sed 's/__VERSION__/{{.VERSION}}/g' build/darwin/Info.plist > {{.APP}}/Contents/Info.plist
       - cmd: codesign --force --deep --sign - {{.APP}}
         platforms: [darwin]

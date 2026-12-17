@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next';
 import type { WorkerState } from '@/hooks/use-worker-status';
 import { cn } from '@/lib/utils';
 
-const STEPS = ['python', 'dependencies', 'starting'] as const;
+const STEPS = ['starting'] as const;
 
 /** Shown in place of the app while the desktop's own worker cannot answer yet. */
 export function WorkerBootstrap({ state }: { state: WorkerState | undefined }) {

@@ -1,72 +1,75 @@
 # syntax=docker/dockerfile:1
-
-# ── Inference Python dependencies ─────────────────────────────────────────────
-
-FROM python:3.11-slim-bookworm AS inference-deps
-
-COPY --from=ghcr.io/astral-sh/uv:latest /uv /usr/local/bin/uv
-
 ARG INFERENCE_VARIANT=cpu
+FROM ubuntu:24.04 AS build-base-cpu
+FROM nvidia/cuda:12.9.1-devel-ubuntu24.04 AS build-base-cuda
+FROM build-base-${INFERENCE_VARIANT} AS build
+ARG INFERENCE_VARIANT
+ENV DEBIAN_FRONTEND=noninteractive INFERENCE_VARIANT=${INFERENCE_VARIANT}
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    ca-certificates curl git cmake ninja-build g++ make pkg-config jq bash xz-utils \
+    && rm -rf /var/lib/apt/lists/*
+COPY --from=golang:1.26 /usr/local/go /usr/local/go
+ENV PATH=/usr/local/go/bin:/root/.cargo/bin:/usr/local/cuda/bin:${PATH} GOPATH=/go
+RUN curl --proto '=https' --tlsv1.2 -fsSL https://sh.rustup.rs | sh -s -- -y --profile minimal
+WORKDIR /src
+COPY go.mod go.sum ./
+RUN --mount=type=cache,target=/go/pkg/mod go mod download
+COPY apps/inference apps/inference
+COPY apps/internal apps/internal
+RUN if [ "$INFERENCE_VARIANT" = cuda ]; then export ONNX_CUDA=1; fi \
+    && sh apps/inference/native/onnx.sh /opt/native \
+    && sh apps/inference/native/extra.sh /opt/native
+RUN --mount=type=cache,target=/go/pkg/mod --mount=type=cache,target=/root/.cache/go-build \
+    CGO_ENABLED=1 go build -trimpath -o /out/sirene-inference ./apps/inference
+RUN case "$INFERENCE_VARIANT" in \
+      cpu) asset=crispasr-linux-x86_64.tar.gz; hash=f1b5c0d8908a40c2ac7671c1bd8cdae185edd303148fecbd167bd8cefdc874ef ;; \
+      cuda) asset=crispasr-linux-x86_64-cuda.tar.gz; hash=097030d4781f25529171ba2fdc4602a54d5dffd131b54b0a52fd20513643a93d ;; \
+      *) exit 1 ;; \
+    esac \
+    && curl -fsSL "https://github.com/CrispStrobe/CrispASR/releases/download/v0.8.60/$asset" -o /tmp/crispasr.tar.gz \
+    && echo "$hash  /tmp/crispasr.tar.gz" | sha256sum -c - \
+    && mkdir -p /opt/crispasr \
+    && tar -xzf /tmp/crispasr.tar.gz -C /opt/crispasr --strip-components=1 \
+    && rm /tmp/crispasr.tar.gz
+RUN git clone --quiet https://github.com/ServeurpersoCom/qwentts.cpp.git /tmp/qwen \
+    && git -C /tmp/qwen checkout --quiet f7e9ad57e01b2fb6a3f55785d683e09a19cc0153 \
+    && git -C /tmp/qwen submodule update --init --recursive \
+    && if [ "$INFERENCE_VARIANT" = cuda ]; then \
+         cmake -S /tmp/qwen -B /tmp/qwen/build -G Ninja -DCMAKE_BUILD_TYPE=Release \
+           -DGGML_CUDA=ON -DGGML_NATIVE=OFF -DCMAKE_CUDA_COMPILER=/usr/local/cuda/bin/nvcc \
+           -DCMAKE_EXE_LINKER_FLAGS="-L/usr/local/cuda/lib64/stubs -lcuda" \
+           -DCMAKE_SHARED_LINKER_FLAGS="-L/usr/local/cuda/lib64/stubs -lcuda"; \
+       else \
+         cmake -S /tmp/qwen -B /tmp/qwen/build -G Ninja -DCMAKE_BUILD_TYPE=Release -DGGML_NATIVE=OFF; \
+       fi \
+    && cmake --build /tmp/qwen/build --target tts-server --parallel 2 \
+    && mkdir -p /out/qwen \
+    && cp /tmp/qwen/build/tts-server /tmp/qwen/build/*.so* /out/qwen/
 
-RUN --mount=type=cache,target=/var/cache/apt,sharing=locked \
-    --mount=type=cache,target=/var/lib/apt,sharing=locked \
-    rm -f /etc/apt/apt.conf.d/docker-clean \
-    && apt-get update \
-    && apt-get install -y --no-install-recommends \
-        build-essential portaudio19-dev cmake git \
-    && if [ "$INFERENCE_VARIANT" = "cuda" ]; then \
-        apt-get install -y --no-install-recommends wget \
-        && wget -qO /tmp/cuda-keyring.deb \
-            https://developer.download.nvidia.com/compute/cuda/repos/debian12/x86_64/cuda-keyring_1.1-1_all.deb \
-        && dpkg -i /tmp/cuda-keyring.deb \
-        && rm /tmp/cuda-keyring.deb \
-        && apt-get update \
-        && apt-get install -y --no-install-recommends \
-            cuda-nvcc-12-4 cuda-cudart-dev-12-4; \
-    fi
-
-ENV PATH="/usr/local/cuda/bin:${PATH}"
-
-WORKDIR /app/inference
-
-COPY apps/inference/pyproject.toml apps/inference/overrides.txt ./
-
-ARG TARGETARCH
-RUN --mount=type=cache,target=/root/.cache/uv,id=uv-${TARGETARCH},sharing=locked \
-    uv venv --seed /opt/inference-venv \
-    && uv pip install --python /opt/inference-venv/bin/python --override overrides.txt "." \
-    && (find /opt/inference-venv -type d -name "__pycache__" -exec rm -rf {} + 2>/dev/null || true) \
-    && (find /opt/inference-venv -name "*.pyc" -delete 2>/dev/null || true) \
-    && (find /opt/inference-venv -name "*.pyo" -delete 2>/dev/null || true)
-
-# ── Final image ────────────────────────────────────────────────────────────────
-
-FROM python:3.11-slim-bookworm
-
-ARG INFERENCE_VARIANT=cpu
-ENV INFERENCE_DEVICE=${INFERENCE_VARIANT}
-
-# NVIDIA container runtime
-ENV NVIDIA_VISIBLE_DEVICES=all
-ENV NVIDIA_DRIVER_CAPABILITIES=compute,utility
-
-RUN --mount=type=cache,target=/var/cache/apt,sharing=locked \
-    --mount=type=cache,target=/var/lib/apt,sharing=locked \
-    rm -f /etc/apt/apt.conf.d/docker-clean \
-    && apt-get update \
-    && apt-get install -y --no-install-recommends \
-        libsndfile1 espeak-ng ffmpeg sox git \
-    && mkdir -p /app/data/models /app/data/packages /app/data/cache/prompts
-
-WORKDIR /app/inference
-
-COPY --from=inference-deps /opt/inference-venv /opt/inference-venv
-COPY apps/inference/src ./src
-
-ENV INFERENCE_MODELS_PATH=/app/data/models
-ENV INFERENCE_CACHE_DIR=/app/data/cache/prompts
-ENV PACKAGES_DIR=/app/data/packages
-
+FROM ubuntu:24.04 AS runtime-cpu
+FROM nvidia/cuda:12.9.1-cudnn-runtime-ubuntu24.04 AS runtime-cuda
+FROM runtime-${INFERENCE_VARIANT} AS runtime
+ARG INFERENCE_VARIANT
+ENV DEBIAN_FRONTEND=noninteractive
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    ca-certificates ffmpeg espeak-ng sox libgomp1 libopenblas0 libsndfile1 \
+    && rm -rf /var/lib/apt/lists/* \
+    && mkdir -p /app/data/models /app/data/cache/prompts /opt/native/bin
+COPY --from=build /out/sirene-inference /usr/local/bin/sirene-inference
+COPY --from=build /opt/native /opt/native
+COPY --from=build /opt/crispasr /opt/crispasr
+COPY --from=build /out/qwen/ /opt/qwen/
+RUN printf '#!/bin/sh\nexport LD_LIBRARY_PATH="/opt/qwen${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"\nexec /opt/qwen/tts-server "$@"\n' > /opt/native/bin/tts-server \
+    && printf '#!/bin/sh\nexport LD_LIBRARY_PATH="/opt/crispasr${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"\nexec /opt/crispasr/crispasr "$@"\n' > /opt/native/bin/crispasr \
+    && chmod +x /opt/native/bin/tts-server /opt/native/bin/crispasr
+ENV PATH=/opt/native/bin:${PATH} \
+    LD_LIBRARY_PATH=/opt/native/lib \
+    OPENBLAS_NUM_THREADS=1 \
+    INFERENCE_DEVICE=${INFERENCE_VARIANT} \
+    INFERENCE_MODELS_PATH=/app/data/models \
+    INFERENCE_CACHE_DIR=/app/data/cache/prompts \
+    NVIDIA_VISIBLE_DEVICES=all \
+    NVIDIA_DRIVER_CAPABILITIES=compute,utility
+WORKDIR /app
 EXPOSE 8000
-
-CMD ["/bin/sh", "-c", "exec /opt/inference-venv/bin/uvicorn src.main:app --host 0.0.0.0 --port ${PORT:-8000}"]
+CMD ["sirene-inference"]

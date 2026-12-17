@@ -57,6 +57,7 @@ function SliderRow({ label, unit, value, min, max, step, displayValue, disabled,
         )}
         <input
           type="range"
+          aria-label={label}
           min={min}
           max={max}
           step={step}
@@ -89,48 +90,59 @@ function SliderRow({ label, unit, value, min, max, step, displayValue, disabled,
 export function TakeQuickTuning({ tuning, capabilities, onChange }: Props) {
   const { t } = useTranslation();
   const unsupportedHint = t('studio.tuningUnsupported');
+  const cfgScale = capabilities.defaultCfgScale === undefined ? undefined : (tuning.cfgScale ?? capabilities.defaultCfgScale);
 
   return (
-    <div className="grid grid-cols-1 gap-5 px-4 py-3 sm:grid-cols-3 sm:px-5">
-      <SliderRow
-        label={t('studio.pitch')}
-        unit={t('studio.pitchUnit')}
-        value={tuning.pitchShift}
-        min={-3}
-        max={3}
-        step={0.5}
-        displayValue={tuning.pitchShift > 0 ? `+${tuning.pitchShift}` : `${tuning.pitchShift}`}
-        disabled={!capabilities.pitch}
-        disabledHint={unsupportedHint}
-        onChange={(pitchShift) => onChange({ ...tuning, pitchShift })}
-        accentVar="--accent-violet"
-      />
-      <SliderRow
-        label={t('studio.speed')}
-        unit="×"
-        value={tuning.speedMultiplier}
-        min={0.5}
-        max={1.5}
-        step={0.05}
-        displayValue={tuning.speedMultiplier.toFixed(2)}
-        disabled={!capabilities.speed}
-        disabledHint={unsupportedHint}
-        onChange={(speedMultiplier) => onChange({ ...tuning, speedMultiplier })}
-        accentVar="--accent-green"
-      />
-      <SliderRow
-        label={t('studio.variation')}
-        unit="seed"
-        value={tuning.variationSeed ?? DEFAULT_VARIATION}
-        min={0}
-        max={1}
-        step={0.05}
-        displayValue={(tuning.variationSeed ?? DEFAULT_VARIATION).toFixed(1)}
-        disabled={!capabilities.variation}
-        disabledHint={unsupportedHint}
-        onChange={(variationSeed) => onChange({ ...tuning, variationSeed })}
-        accentVar="--primary"
-      />
+    <div className="px-4 py-3 sm:px-5">
+      <div className="grid grid-cols-1 gap-5 sm:grid-cols-3">
+        <SliderRow
+          label={t('studio.pitch')}
+          unit={t('studio.pitchUnit')}
+          value={tuning.pitchShift}
+          min={-3}
+          max={3}
+          step={0.5}
+          displayValue={tuning.pitchShift > 0 ? `+${tuning.pitchShift}` : `${tuning.pitchShift}`}
+          disabled={!capabilities.pitch}
+          disabledHint={unsupportedHint}
+          onChange={(pitchShift) => onChange({ ...tuning, pitchShift })}
+          accentVar="--accent-violet"
+        />
+        <SliderRow
+          label={t('studio.speed')}
+          unit="×"
+          value={tuning.speedMultiplier}
+          min={0.5}
+          max={1.5}
+          step={0.05}
+          displayValue={tuning.speedMultiplier.toFixed(2)}
+          disabled={!capabilities.speed}
+          disabledHint={unsupportedHint}
+          onChange={(speedMultiplier) => onChange({ ...tuning, speedMultiplier })}
+          accentVar="--accent-green"
+        />
+        <SliderRow
+          label={t('studio.variation')}
+          unit="seed"
+          value={tuning.variationSeed ?? DEFAULT_VARIATION}
+          min={0}
+          max={1}
+          step={0.05}
+          displayValue={(tuning.variationSeed ?? DEFAULT_VARIATION).toFixed(1)}
+          disabled={!capabilities.variation}
+          disabledHint={unsupportedHint}
+          onChange={(variationSeed) => onChange({ ...tuning, variationSeed })}
+          accentVar="--primary"
+        />
+      </div>
+      {cfgScale !== undefined && (
+        <div className="mt-5 border-t border-border-subtle pt-3">
+          <div className="mb-3 text-xs text-muted-foreground">{t('studio.advancedTuning')}</div>
+          <div className="sm:max-w-[calc((100%-2.5rem)/3)]">
+            <SliderRow label={t('studio.cfgScale')} unit="×" value={cfgScale} min={1} max={3} step={0.1} displayValue={cfgScale.toFixed(1)} onChange={(value) => onChange({ ...tuning, cfgScale: value })} accentVar="--accent-violet" />
+          </div>
+        </div>
+      )}
     </div>
   );
 }

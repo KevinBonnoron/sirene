@@ -33,6 +33,11 @@ func (b *generateBody) toInput() (generation.Input, error) {
 	if b.Speed != nil && (*b.Speed < 0.1 || *b.Speed > 5) {
 		return generation.Input{}, apierr.Validation("speed: must be between 0.1 and 5")
 	}
+	if raw := b.Tuning["cfgScale"]; raw != nil {
+		if scale, ok := raw.(float64); !ok || scale < 1 || scale > 3 {
+			return generation.Input{}, apierr.Validation("tuning.cfgScale: must be a number between 1 and 3")
+		}
+	}
 	for _, key := range []string{"pitchShift", "speedMultiplier", "variationSeed"} {
 		if v, ok := b.Tuning[key]; ok && v != nil {
 			if _, isNum := v.(float64); !isNum {

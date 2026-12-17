@@ -13,7 +13,6 @@ import (
 	"math"
 	"path"
 	"regexp"
-	"sort"
 	"strings"
 	"sync"
 	"time"
@@ -22,8 +21,8 @@ import (
 	"github.com/pocketbase/pocketbase/core"
 	"github.com/pocketbase/pocketbase/tools/filesystem"
 
+	"github.com/KevinBonnoron/sirene/apps/internal/audio"
 	"github.com/KevinBonnoron/sirene/apps/server/internal/apierr"
-	"github.com/KevinBonnoron/sirene/apps/server/internal/audio"
 	"github.com/KevinBonnoron/sirene/apps/server/internal/inference"
 	"github.com/KevinBonnoron/sirene/apps/server/internal/infsrv"
 	"github.com/KevinBonnoron/sirene/apps/server/internal/models"
@@ -260,6 +259,9 @@ func (s *Service) resolve(ctx context.Context, in Input, userID string) (*resolv
 
 	r.kind = kindInference
 	r.req = inference.Request{Backend: model.Backend, Text: in.Text, ModelPath: model.ID, Speed: speed, PitchShift: pitchShift, NoiseScale: noiseScale, Seed: seed, Language: language}
+	if model.Backend == "zonos3" {
+		r.req.CFGScale, _ = number(in.Tuning, "cfgScale")
+	}
 	if !model.HasType("preset") {
 		presetVoice = ""
 	}
@@ -274,11 +276,10 @@ func (s *Service) resolve(ctx context.Context, in Input, userID string) (*resolv
 		ids := make([]string, 0, len(rows))
 		texts := make([]string, 0, len(rows))
 		for _, row := range rows {
-			ids = append(ids, row.Id)
+			ids = append(ids, row.Id+":"+row.GetString("audio"))
 			texts = append(texts, row.GetString("transcript"))
 			r.samples = append(r.samples, sampleRef{rec: row, audio: row.GetString("audio")})
 		}
-		sort.Strings(ids)
 		sum := sha256.Sum256([]byte(strings.Join(ids, ",")))
 		key := hex.EncodeToString(sum[:])[:24]
 		r.req.ReferenceCacheKey = &key

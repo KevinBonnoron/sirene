@@ -5,7 +5,7 @@
 - [x] Gestion multi utilisateur : comptes, rôles et cloisonnement par utilisateur. Reste l'administration (inviter, désactiver, quotas).
 - [ ] Ajouter des samples depuis son micro
 - [ ] Découper longue piste en plusieurs samples
-- [x] Desktop app : Wails + CPython embarqué, packagée pour Linux, macOS et Windows à chaque tag.
+- [x] Desktop app : Wails et worker Go natif, packagés pour Linux, macOS et Windows à chaque tag.
 
 ## Nouveaux backends TTS
 

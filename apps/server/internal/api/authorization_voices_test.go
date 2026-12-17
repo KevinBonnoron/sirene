@@ -7,7 +7,7 @@ import (
 
 	"github.com/pocketbase/pocketbase/tools/filesystem"
 
-	"github.com/KevinBonnoron/sirene/apps/server/internal/audio"
+	"github.com/KevinBonnoron/sirene/apps/internal/audio"
 )
 
 func testVoiceAccess(t *testing.T, h *authzFixture) {

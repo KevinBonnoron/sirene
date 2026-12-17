@@ -22,6 +22,7 @@ function VariantList({ entries, onPull }: { entries: Entry[]; onPull: (id: strin
           <div className="min-w-0">
             <p className="truncate text-sm font-medium">{entry.catalog.name}</p>
             <p className="mt-0.5 truncate text-xs text-muted-foreground">{entry.catalog.description}</p>
+            <p className="mt-0.5 font-mono text-xs text-dim sm:hidden">{formatFileSize(entry.catalog.size)}</p>
           </div>
           <div className="hidden min-w-0 justify-end truncate sm:flex">
             <ServerCoverage catalog={entry.catalog} installation={entry.installation} onPull={onPull} />
@@ -48,7 +49,12 @@ export function ModelDetailPage({ family }: { family: string }) {
       catalog
         .filter((c) => c.backend === family)
         .map((c) => ({ catalog: c, installation: installationsByName.get(c.id) }))
-        .sort((a, b) => a.catalog.name.localeCompare(b.catalog.name)),
+        .sort((a, b) => {
+          if (a.catalog.variant && a.catalog.variant === b.catalog.variant) {
+            return a.catalog.size - b.catalog.size;
+          }
+          return a.catalog.name.localeCompare(b.catalog.name);
+        }),
     [catalog, family, installationsByName],
   );
   const owned = entries.filter((e) => e.installation);

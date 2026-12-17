@@ -126,7 +126,16 @@ export function AddModelDialog({ entries, onPull, open, onOpenChange }: { entrie
     return entries.filter((e) => e.catalog.types.includes(purpose) && !e.catalog.types.includes('api') && !e.catalog.legacy && e.catalog.backend !== 'piper' && e.installation?.status !== 'installed').sort((a, b) => score(a) - score(b) || a.catalog.size - b.catalog.size);
   }, [entries, purpose, targetsFor]);
   const piper = purpose === 'preset' ? entries.filter((e) => e.catalog.backend === 'piper' && e.installation?.status !== 'installed') : [];
-  const shown = showAll ? candidates : candidates.slice(0, SHORTLIST);
+  const shortlist = new Set<string>();
+  const shown = showAll
+    ? candidates
+    : candidates.filter(({ catalog }) => {
+        const key = catalog.variant ?? catalog.id;
+        if (shortlist.size < SHORTLIST) {
+          shortlist.add(key);
+        }
+        return shortlist.has(key);
+      });
   const hidden = candidates.length - shown.length;
 
   function reset(next: boolean) {

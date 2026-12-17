@@ -127,7 +127,7 @@ export function VoiceDesignerDialog({ open, onOpenChange }: Props) {
 
   const instructModels = useMemo(() => catalog.filter((m) => m.types.includes('design') && installations?.some((i) => i.id === m.id && i.status === 'installed')), [catalog, installations]);
 
-  const effectiveInstructModelId = instructModelId || instructModels[0]?.id || '';
+  const effectiveInstructModelId = instructModelId || instructModels.find((m) => m.precision === 'Q8_0')?.id || instructModels[0]?.id || '';
 
   function handleOpenChange(next: boolean) {
     onOpenChange(next);
@@ -166,7 +166,9 @@ export function VoiceDesignerDialog({ open, onOpenChange }: Props) {
       formData.append('name', voiceName);
       formData.append('description', instructText);
       formData.append('language', language);
-      formData.append('model', '');
+      const design = instructModels.find((m) => m.id === effectiveInstructModelId);
+      const clone = catalog.find((m) => m.backend === design?.backend && m.precision === design?.precision && m.types.includes('cloning') && installations?.some((i) => i.id === m.id && i.status === 'installed'));
+      formData.append('model', clone?.id ?? '');
       formData.append('audio', new File([audioBlob], 'voice-design.wav', { type: 'audio/wav' }));
       formData.append('transcript', sampleText);
       await voiceDesignerClient.save(formData);
@@ -179,7 +181,7 @@ export function VoiceDesignerDialog({ open, onOpenChange }: Props) {
   }
 
   const canGoToStep2 = !!instructText.trim() && !!language;
-  const canGenerate = !!effectiveInstructModelId && !!sampleText.trim() && !generating;
+  const canGenerate = instructModels.some((m) => m.id === effectiveInstructModelId) && !!sampleText.trim() && !generating;
   const canGoToStep3 = !!audioBlob;
   const canSave = !!voiceName.trim() && !!audioBlob && !saving;
 

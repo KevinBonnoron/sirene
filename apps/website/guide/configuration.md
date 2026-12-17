@@ -21,13 +21,19 @@ sirene migrate up --dir=...                             # apply pending migratio
 
 The first account created in the web UI becomes the Sirene administrator. The PocketBase dashboard superuser is a separate, optional account used only for `/_/`.
 
-## Inference (FastAPI)
+## Inference worker
+
+GPU utilization and VRAM usage are measured for the whole device, including other containers. On shared machines, leave enough free memory for the model you select.
 
 | Variable | Default | Description |
 |----------|---------|-------------|
-| `INFERENCE_MODELS_PATH` | `/data/models` | Models directory |
-| `INFERENCE_DEVICE` | `cuda` | Device (`cuda` or `cpu`) |
-| `INFERENCE_MAX_LOADED_MODELS` | `2` | Max models loaded in memory simultaneously |
+| `INFERENCE_MODELS_PATH` | `data/models` | Models directory (`/app/data/models` in Docker) |
+| `INFERENCE_DEVICE` | `auto` | `cpu` or `cuda` in the corresponding Docker image |
+| `INFERENCE_MAX_LOADED_MODELS` | `2` | Number of models to keep warm; active jobs are never evicted |
+| `INFERENCE_CACHE_DIR` | `data/cache/prompts` | Directory for normalized reference audio |
+| `INFERENCE_CACHE_MAX_DISK_MB` | `2048` | Disk cache budget; `0` disables caching |
+| `INFERENCE_HOST` | `0.0.0.0` | Bind address; use `127.0.0.1` for a local worker outside Docker |
+| `INFERENCE_PORT` | `$PORT` | Override the worker port |
 | `INFERENCE_AUTH_TOKEN` | - | Bearer token required on every request except `/health` |
 | `SIRENE_URL` | - | Register this worker with that Sirene server at startup (with `SIRENE_REGISTRATION_TOKEN`) |
 | `SIRENE_REGISTRATION_TOKEN` | - | One-hour token from Administration → Add server; only allows registering |
@@ -35,7 +41,8 @@ The first account created in the web UI becomes the Sirene administrator. The Po
 | `INFERENCE_NAME` | `$RAILWAY_SERVICE_NAME` or hostname | Name of the registered server |
 | `PORT` | `8000` | Listening port of the Docker image (PaaS-injected) |
 | `INFERENCE_ALLOW_NO_AUTH` | `false` | Allow running without a token (trusted networks only) |
-| `PACKAGES_DIR` | - | Persistent directory for lazily installed backend packages |
+| `INFERENCE_REFERENCE_RIGHTS_CONFIRMED` | `false` | Confirm permission to use the reference voices for CosyVoice3 and Chatterbox cloning |
+| `ONNXRUNTIME_LIBRARY_PATH` | system loader | Path to the ONNX Runtime shared library |
 
 ## Client (Vite)
 
@@ -47,6 +54,7 @@ The desktop app embeds the server and bootstraps the inference worker under `~/.
 
 | Variable | Default | Description |
 |----------|---------|-------------|
-| `SIRENE_HOME` | `~/.sirene` | Data directory (database, models, Python runtime, logs) |
+| `SIRENE_HOME` | `~/.sirene` | Data directory (database, models, cache, logs) |
+| `SIRENE_INFERENCE_BINARY` | bundled worker | Override the local worker executable |
 | `SIRENE_INFERENCE_DEVICE` | `cpu` | Device passed to the bundled inference worker |
 | `SIRENE_UI_DIR` | - | Serve the web UI from this directory (development) |

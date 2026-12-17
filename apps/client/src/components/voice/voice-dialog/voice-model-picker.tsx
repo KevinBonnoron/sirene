@@ -79,7 +79,7 @@ export function VoiceModelPicker({ open, installedModels, modelId, presetVoice, 
       return;
     }
     const currentInGroup = group.models.find((m) => m.id === modelId);
-    const target = currentInGroup ?? group.models[0];
+    const target = currentInGroup ?? group.models.find((m) => m.precision === 'Q8_0') ?? group.models[0];
     onModelChange(target.id);
     if (target.types.includes('preset') && target.presetVoices?.length === 1) {
       onPresetVoiceChange(target.presetVoices[0].id);
@@ -95,6 +95,7 @@ export function VoiceModelPicker({ open, installedModels, modelId, presetVoice, 
     <>
       <div className="space-y-2">
         <Label>{t('voice.model')}</Label>
+        {modelId && !selectedCatalog && <p className="text-sm text-destructive">{t('voice.modelUnavailable', { model: modelId })}</p>}
         {installedModels.length === 0 ? (
           <div className="flex flex-col items-center gap-3 rounded-lg border border-dashed p-6 text-center">
             <p className="text-sm text-muted-foreground">{t('voice.noModels')}</p>
@@ -122,6 +123,8 @@ export function VoiceModelPicker({ open, installedModels, modelId, presetVoice, 
         )}
       </div>
 
+      {group && !variants && <p className="text-xs text-muted-foreground">{group.models[0].name}</p>}
+
       {variants && (
         <div className="space-y-2">
           <Label>{t('voice.variant')}</Label>
@@ -132,7 +135,9 @@ export function VoiceModelPicker({ open, installedModels, modelId, presetVoice, 
                 type="button"
                 onClick={() => {
                   onModelChange(m.id);
-                  onPresetVoiceChange('');
+                  if (!m.presetVoices?.some((voice) => voice.id === presetVoice)) {
+                    onPresetVoiceChange('');
+                  }
                 }}
                 className={cn('rounded-full border px-3 py-1 text-xs transition-colors hover:bg-accent/50', modelId === m.id && 'border-primary bg-primary/10 text-primary')}
               >

@@ -1,6 +1,7 @@
 {
   "fixed": {
-    "file_version": "__VERSION__"
+    "file_version": "__VERSION__",
+    "product_version": "__VERSION__"
   },
   "info": {
     "0000": {

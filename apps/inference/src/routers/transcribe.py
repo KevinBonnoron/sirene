@@ -4,6 +4,8 @@ from pathlib import Path
 
 from fastapi import APIRouter, Form, HTTPException, UploadFile
 
+from .models import model_dir_for
+
 router = APIRouter(tags=["transcribe"])
 logger = logging.getLogger(__name__)
 
@@ -49,6 +51,10 @@ async def transcribe(audio: UploadFile, model_path: str = Form()):
     if audio.content_type and not audio.content_type.startswith("audio/"):
         raise HTTPException(status_code=400, detail="File must be an audio file")
 
+    model_dir = model_dir_for(model_path)
+    if not model_dir.is_dir():
+        raise HTTPException(status_code=404, detail="Whisper model not installed")
+
     with tempfile.NamedTemporaryFile(
         suffix=Path(audio.filename or "audio.wav").suffix, delete=True
     ) as tmp:
@@ -57,7 +63,7 @@ async def transcribe(audio: UploadFile, model_path: str = Form()):
         tmp.flush()
 
         try:
-            model = _get_model(model_path)
+            model = _get_model(str(model_dir))
             segments, info = model.transcribe(tmp.name, beam_size=5)
             text = " ".join(segment.text.strip() for segment in segments)
         except Exception as e:

@@ -75,8 +75,8 @@ class KokoroBackend(TTSBackend):
     handles_speed = True
 
     def __init__(self):
+        super().__init__()
         self._session = None
-        self._model_path: Path | None = None
         self._vocab: dict[str, int] = {}
         self._voices: dict[str, np.ndarray] = {}
         self._g2p = None

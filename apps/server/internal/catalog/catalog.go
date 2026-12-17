@@ -52,29 +52,30 @@ type PresetVoice struct {
 }
 
 type Model struct {
-	ID                   string        `json:"id"`
-	Name                 string        `json:"name"`
-	Backend              string        `json:"backend"`
-	BackendDisplayName   string        `json:"backendDisplayName"`
-	BackendDescription   string        `json:"backendDescription"`
-	Description          string        `json:"description"`
-	Repo                 string        `json:"repo"`
-	Files                []CatalogFile `json:"files"`
-	Size                 int64         `json:"size"`
-	Types                []string      `json:"types"`
-	PresetVoices         []PresetVoice `json:"presetVoices,omitempty"`
-	MaxReferenceDuration float64       `json:"maxReferenceDuration,omitempty"`
-	Gated                bool          `json:"gated,omitempty"`
-	Language             string        `json:"language,omitempty"`
-	SupportsInstruct     bool          `json:"supportsInstruct,omitempty"`
-	SupportsEffects      bool          `json:"supportsEffects,omitempty"`
-	License              string        `json:"license,omitempty"`
-	Commercial           *bool         `json:"commercial,omitempty"`
-	Hardware             string        `json:"hardware,omitempty"`
-	MinVram              int           `json:"minVram,omitempty"`
-	Languages            []string      `json:"languages,omitempty"`
-	Recommended          bool          `json:"recommended,omitempty"`
-	Legacy               bool          `json:"legacy,omitempty"`
+	ID                   string            `json:"id"`
+	Name                 string            `json:"name"`
+	Backend              string            `json:"backend"`
+	BackendDisplayName   string            `json:"backendDisplayName"`
+	BackendDescription   string            `json:"backendDescription"`
+	Description          string            `json:"description"`
+	Repo                 string            `json:"repo"`
+	Revisions            map[string]string `json:"revisions,omitempty"`
+	Files                []CatalogFile     `json:"files"`
+	Size                 int64             `json:"size"`
+	Types                []string          `json:"types"`
+	PresetVoices         []PresetVoice     `json:"presetVoices,omitempty"`
+	MaxReferenceDuration float64           `json:"maxReferenceDuration,omitempty"`
+	Gated                bool              `json:"gated,omitempty"`
+	Language             string            `json:"language,omitempty"`
+	SupportsInstruct     bool              `json:"supportsInstruct,omitempty"`
+	SupportsEffects      bool              `json:"supportsEffects,omitempty"`
+	License              string            `json:"license,omitempty"`
+	Commercial           *bool             `json:"commercial,omitempty"`
+	Hardware             string            `json:"hardware,omitempty"`
+	MinVram              int               `json:"minVram,omitempty"`
+	Languages            []string          `json:"languages,omitempty"`
+	Recommended          bool              `json:"recommended,omitempty"`
+	Legacy               bool              `json:"legacy,omitempty"`
 }
 
 func (m Model) HasType(t string) bool {

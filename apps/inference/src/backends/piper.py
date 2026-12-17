@@ -1,6 +1,7 @@
 import json
 import logging
 import subprocess
+import unicodedata
 from pathlib import Path
 
 import numpy as np
@@ -19,11 +20,12 @@ class PiperBackend(TTSBackend):
     handles_speed = True
 
     def __init__(self):
+        super().__init__()
         self._session = None
-        self._model_path: Path | None = None
         self._sample_rate: int = 22050
         self._phoneme_id_map: dict[str, list[int]] = {}
         self._espeak_voice: str = "en-us"
+        self._text_phonemes = False
         self._noise_scale: float = 0.667
         self._length_scale: float = 1.0
         self._noise_w: float = 0.8
@@ -51,6 +53,7 @@ class PiperBackend(TTSBackend):
         self._sample_rate = config.get("audio", {}).get("sample_rate", 22050)
         self._phoneme_id_map = config.get("phoneme_id_map", {})
         self._espeak_voice = config.get("espeak", {}).get("voice", "en-us")
+        self._text_phonemes = config.get("phoneme_type") == "text"
         inference = config.get("inference", {})
         self._noise_scale = inference.get("noise_scale", 0.667)
         self._length_scale = inference.get("length_scale", 1.0)
@@ -93,6 +96,13 @@ class PiperBackend(TTSBackend):
         return self._sample_rate
 
     def _phonemize(self, text: str) -> list[list[str]]:
+        if self._text_phonemes:
+            return [
+                list(unicodedata.normalize("NFD", line.lower()))
+                for line in text.splitlines()
+                if line.strip()
+            ]
+
         result = subprocess.run(
             ["espeak-ng", "--ipa", "-q", "-v", self._espeak_voice, text],
             capture_output=True,

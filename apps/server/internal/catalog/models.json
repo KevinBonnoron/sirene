@@ -111,7 +111,7 @@
       "speech_tokenizer/model.safetensors",
       "speech_tokenizer/preprocessor_config.json"
     ],
-    "size": 3400000000,
+    "size": 4544170364,
     "types": [
       "cloning"
     ],
@@ -278,7 +278,7 @@
       "speech_tokenizer/model.safetensors",
       "speech_tokenizer/preprocessor_config.json"
     ],
-    "size": 1200000000,
+    "size": 2516100892,
     "types": [
       "cloning"
     ],
@@ -392,7 +392,7 @@
       "F5TTS_v1_Base/model_1250000.safetensors",
       "F5TTS_v1_Base/vocab.txt"
     ],
-    "size": 1200000000,
+    "size": 1348449561,
     "types": [
       "cloning"
     ],
@@ -431,7 +431,7 @@
       "CosyVoice-BlankEN/tokenizer_config.json",
       "CosyVoice-BlankEN/vocab.json"
     ],
-    "size": 6400000000,
+    "size": 7722697664,
     "types": [
       "cloning",
       "design"
@@ -901,16 +901,16 @@
     ]
   },
   {
-    "id": "piper-es_ES-carrie-medium",
-    "name": "Piper ES Carrie",
+    "id": "piper-es_ES-davefx-medium",
+    "name": "Piper ES Davefx",
     "backend": "piper",
     "backendDisplayName": "Piper",
     "backendDescription": "Fast and lightweight offline TTS with a wide range of languages.",
-    "description": "Piper - Spanish voice (es_ES, carrie, medium quality).",
+    "description": "Piper - Spanish voice (es_ES, davefx, medium quality).",
     "repo": "rhasspy/piper-voices",
     "files": [
-      "es/es_ES/carrie/medium/es_ES-carrie-medium.onnx",
-      "es/es_ES/carrie/medium/es_ES-carrie-medium.onnx.json"
+      "es/es_ES/davefx/medium/es_ES-davefx-medium.onnx",
+      "es/es_ES/davefx/medium/es_ES-davefx-medium.onnx.json"
     ],
     "size": 60000000,
     "types": [
@@ -919,7 +919,7 @@
     "presetVoices": [
       {
         "id": "default",
-        "label": "Carrie"
+        "label": "Davefx"
       }
     ],
     "hardware": "cpu",
@@ -1036,16 +1036,16 @@
     ]
   },
   {
-    "id": "piper-it_IT-riccardo_fasol-medium",
-    "name": "Piper IT Riccardo",
+    "id": "piper-it_IT-paola-medium",
+    "name": "Piper IT Paola",
     "backend": "piper",
     "backendDisplayName": "Piper",
     "backendDescription": "Fast and lightweight offline TTS with a wide range of languages.",
-    "description": "Piper - Italian voice (it_IT, riccardo_fasol, medium quality).",
+    "description": "Piper - Italian voice (it_IT, paola, medium quality).",
     "repo": "rhasspy/piper-voices",
     "files": [
-      "it/it_IT/riccardo_fasol/medium/it_IT-riccardo_fasol-medium.onnx",
-      "it/it_IT/riccardo_fasol/medium/it_IT-riccardo_fasol-medium.onnx.json"
+      "it/it_IT/paola/medium/it_IT-paola-medium.onnx",
+      "it/it_IT/paola/medium/it_IT-paola-medium.onnx.json"
     ],
     "size": 60000000,
     "types": [
@@ -1054,7 +1054,7 @@
     "presetVoices": [
       {
         "id": "default",
-        "label": "Riccardo"
+        "label": "Paola"
       }
     ],
     "hardware": "cpu",
@@ -1090,16 +1090,16 @@
     ]
   },
   {
-    "id": "piper-nl_NL-flemishguy-medium",
-    "name": "Piper NL Flemishguy",
+    "id": "piper-nl_NL-pim-medium",
+    "name": "Piper NL Pim",
     "backend": "piper",
     "backendDisplayName": "Piper",
     "backendDescription": "Fast and lightweight offline TTS with a wide range of languages.",
-    "description": "Piper - Dutch voice (nl_NL, flemishguy, medium quality).",
+    "description": "Piper - Dutch voice (nl_NL, pim, medium quality).",
     "repo": "rhasspy/piper-voices",
     "files": [
-      "nl/nl_NL/flemishguy/medium/nl_NL-flemishguy-medium.onnx",
-      "nl/nl_NL/flemishguy/medium/nl_NL-flemishguy-medium.onnx.json"
+      "nl/nl_NL/pim/medium/nl_NL-pim-medium.onnx",
+      "nl/nl_NL/pim/medium/nl_NL-pim-medium.onnx.json"
     ],
     "size": 60000000,
     "types": [
@@ -1108,7 +1108,7 @@
     "presetVoices": [
       {
         "id": "default",
-        "label": "Flemishguy"
+        "label": "Pim"
       }
     ],
     "hardware": "cpu",
@@ -1198,16 +1198,16 @@
     ]
   },
   {
-    "id": "piper-ru_RU-irinia-medium",
-    "name": "Piper RU Irinia",
+    "id": "piper-ru_RU-irina-medium",
+    "name": "Piper RU Irina",
     "backend": "piper",
     "backendDisplayName": "Piper",
     "backendDescription": "Fast and lightweight offline TTS with a wide range of languages.",
-    "description": "Piper - Russian voice (ru_RU, irinia, medium quality).",
+    "description": "Piper - Russian voice (ru_RU, irina, medium quality).",
     "repo": "rhasspy/piper-voices",
     "files": [
-      "ru/ru_RU/irinia/medium/ru_RU-irinia-medium.onnx",
-      "ru/ru_RU/irinia/medium/ru_RU-irinia-medium.onnx.json"
+      "ru/ru_RU/irina/medium/ru_RU-irina-medium.onnx",
+      "ru/ru_RU/irina/medium/ru_RU-irina-medium.onnx.json"
     ],
     "size": 60000000,
     "types": [
@@ -1216,7 +1216,7 @@
     "presetVoices": [
       {
         "id": "default",
-        "label": "Irinia"
+        "label": "Irina"
       }
     ],
     "hardware": "cpu",
@@ -1252,16 +1252,16 @@
     ]
   },
   {
-    "id": "piper-sv_SE-nst_talesyntese-medium",
-    "name": "Piper SV Talesyntese",
+    "id": "piper-sv_SE-nst-medium",
+    "name": "Piper SV NST",
     "backend": "piper",
     "backendDisplayName": "Piper",
     "backendDescription": "Fast and lightweight offline TTS with a wide range of languages.",
-    "description": "Piper - Swedish voice (sv_SE, nst_talesyntese, medium quality).",
+    "description": "Piper - Swedish voice (sv_SE, nst, medium quality).",
     "repo": "rhasspy/piper-voices",
     "files": [
-      "sv/sv_SE/nst_talesyntese/medium/sv_SE-nst_talesyntese-medium.onnx",
-      "sv/sv_SE/nst_talesyntese/medium/sv_SE-nst_talesyntese-medium.onnx.json"
+      "sv/sv_SE/nst/medium/sv_SE-nst-medium.onnx",
+      "sv/sv_SE/nst/medium/sv_SE-nst-medium.onnx.json"
     ],
     "size": 60000000,
     "types": [
@@ -1270,7 +1270,7 @@
     "presetVoices": [
       {
         "id": "default",
-        "label": "Talesyntese"
+        "label": "NST"
       }
     ],
     "hardware": "cpu",
@@ -1279,16 +1279,16 @@
     ]
   },
   {
-    "id": "piper-tr_TR-dfki_AI-medium",
+    "id": "piper-tr_TR-dfki-medium",
     "name": "Piper TR DFKI",
     "backend": "piper",
     "backendDisplayName": "Piper",
     "backendDescription": "Fast and lightweight offline TTS with a wide range of languages.",
-    "description": "Piper - Turkish voice (tr_TR, dfki_AI, medium quality).",
+    "description": "Piper - Turkish voice (tr_TR, dfki, medium quality).",
     "repo": "rhasspy/piper-voices",
     "files": [
-      "tr/tr_TR/dfki_AI/medium/tr_TR-dfki_AI-medium.onnx",
-      "tr/tr_TR/dfki_AI/medium/tr_TR-dfki_AI-medium.onnx.json"
+      "tr/tr_TR/dfki/medium/tr_TR-dfki-medium.onnx",
+      "tr/tr_TR/dfki/medium/tr_TR-dfki-medium.onnx.json"
     ],
     "size": 60000000,
     "types": [
@@ -1333,16 +1333,16 @@
     ]
   },
   {
-    "id": "piper-vi_VN-tcort-medium",
-    "name": "Piper VI Tcort",
+    "id": "piper-vi_VN-vais1000-medium",
+    "name": "Piper VI VAIS1000",
     "backend": "piper",
     "backendDisplayName": "Piper",
     "backendDescription": "Fast and lightweight offline TTS with a wide range of languages.",
-    "description": "Piper - Vietnamese voice (vi_VN, tcort, medium quality).",
+    "description": "Piper - Vietnamese voice (vi_VN, vais1000, medium quality).",
     "repo": "rhasspy/piper-voices",
     "files": [
-      "vi/vi_VN/tcort/medium/vi_VN-tcort-medium.onnx",
-      "vi/vi_VN/tcort/medium/vi_VN-tcort-medium.onnx.json"
+      "vi/vi_VN/vais1000/medium/vi_VN-vais1000-medium.onnx",
+      "vi/vi_VN/vais1000/medium/vi_VN-vais1000-medium.onnx.json"
     ],
     "size": 60000000,
     "types": [
@@ -1351,7 +1351,7 @@
     "presetVoices": [
       {
         "id": "default",
-        "label": "Tcort"
+        "label": "VAIS1000"
       }
     ],
     "hardware": "cpu",
@@ -1529,7 +1529,11 @@
     "backendDisplayName": "Higgs Audio",
     "backendDescription": "High-quality multilingual TTS by Boson AI with voice cloning.",
     "description": "Higgs Audio V2 - 3B parameter model with zero-shot voice cloning and 50+ languages.",
-    "repo": "bosonai/higgs-audio-v2-generation-3B-base",
+    "repo": "bosonai/higgs-tts-2-3b-base",
+    "revisions": {
+      "bosonai/higgs-tts-2-3b-base": "10840182ca4ad5d9d9113b60b9bb3c1ef1ba3f84",
+      "bosonai/higgs-audio-v2-tokenizer": "9d4988fbd4ad07b4cac3a5fa462741a41810dbec"
+    },
     "files": [
       "config.json",
       "generation_config.json",
@@ -1551,7 +1555,7 @@
         "remotePath": "model.pth"
       }
     ],
-    "size": 12500000000,
+    "size": 12365856277,
     "types": [
       "cloning"
     ],
@@ -1760,10 +1764,11 @@
     "files": [
       "config.json",
       "model.bin",
+      "preprocessor_config.json",
       "tokenizer.json",
-      "vocabulary.txt"
+      "vocabulary.json"
     ],
-    "size": 3000000000,
+    "size": 3090835702,
     "types": [
       "transcription"
     ],

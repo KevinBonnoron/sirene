@@ -96,7 +96,9 @@ class QwenBackend(TTSBackend):
                 from ..services.prompt_cache import get_cache
 
                 cache = get_cache()
-                prompt_key = cache.prompt_cache_key(ref_audio_path, self.name, ref_text)
+                prompt_key = cache.prompt_cache_key(
+                    ref_audio_path, f"{self.name}_{self._model_path.name}", ref_text
+                )
                 prompt = cache.get_prompt(prompt_key)
 
                 if prompt is not None:

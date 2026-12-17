@@ -112,6 +112,9 @@ updates `VERSION` and `CHANGELOG.md`, creates the `vX.Y.Z` tag and GitHub releas
 then publishes the Docker images, CLI, desktop archives and documentation.
 To rebuild a release, run the **Release** workflow on its tag.
 
+On release and Nix hash PRs opened by GitHub Actions, a maintainer must select
+**Approve workflows to run** before the required CI checks can start.
+
 ## License
 
 MIT

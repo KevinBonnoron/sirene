@@ -57,7 +57,6 @@ func TestAuthorization(t *testing.T) {
 		t.Fatal(err)
 	}
 	h := &authzFixture{app: app, mux: mux}
-	// The create hook makes the first account the only admin.
 	h.admin = h.account(t, "admin")
 	h.owner = h.account(t, "owner")
 	h.other = h.account(t, "other")

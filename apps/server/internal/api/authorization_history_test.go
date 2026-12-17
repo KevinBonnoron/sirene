@@ -47,8 +47,7 @@ func testGenerationAccess(t *testing.T, h *authzFixture) {
 	pb, api := records("generations"), "/api/generations"
 	h.each(t, func(t *testing.T, a actor) {
 		own := a == h.owner
-		// PocketBase also serves the per-server admin dashboard and shared audio.
-		// Neither grants access to another user's Go history or deletion rights.
+		// PocketBase also serves the admin dashboard and shared audio.
 		for _, id := range []string{private, public} {
 			h.list(t, a.jwt, pb, id, own || a == h.admin)
 			h.list(t, a.key, api, id, own)

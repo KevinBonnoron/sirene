@@ -12,7 +12,6 @@ import (
 func testUserAccess(t *testing.T, h *authzFixture) {
 	users := records("users")
 	h.each(t, func(t *testing.T, a actor) {
-		// Only PocketBase has an account directory. /me always identifies the caller.
 		canRead := a == h.owner || a == h.admin
 		row := h.list(t, a.jwt, users, h.owner.id, canRead)
 		if canRead && row.Email != "owner@example.com" {
@@ -42,8 +41,6 @@ func testUserAccess(t *testing.T, h *authzFixture) {
 	})
 
 	t.Run("delete", func(t *testing.T) {
-		// PocketBase permits self-deletion, not administrative deletion. Only Go
-		// removes dependent records in order before deleting someone else's account.
 		self := h.account(t, "self")
 		h.check(t, self.key, "DELETE", "/api/users/"+self.id, nil, 403)
 		h.check(t, self.jwt, "DELETE", users+"/"+self.id, nil, 204)
@@ -67,10 +64,10 @@ func testUserAccess(t *testing.T, h *authzFixture) {
 
 func testKeyAccess(t *testing.T, h *authzFixture) {
 	h.each(t, func(t *testing.T, a actor) {
-		// Only a browser session can mint or manage keys. Go returns the secret once.
 		body := map[string]any{"name": "Integration"}
 		h.check(t, a.jwt, "POST", records("api_keys"), body, 403)
 		h.check(t, a.key, "GET", "/api/api-keys", nil, 403)
+		h.check(t, a.key, "POST", "/api/api-keys", body, 403)
 		h.check(t, a.jwt, "POST", "/api/api-keys", body, 201)
 
 		key, err := auth.NewAPIKeys(h.app).Create(h.owner.id, "Target", nil)
@@ -85,7 +82,7 @@ func testKeyAccess(t *testing.T, h *authzFixture) {
 		if own {
 			status = 204
 		}
-		// Go revokes in place for audit history; PocketBase deletes the row.
+		h.check(t, a.key, "DELETE", "/api/api-keys/"+key.ID, nil, 403)
 		h.check(t, a.jwt, "DELETE", "/api/api-keys/"+key.ID, nil, status)
 		h.check(t, a.jwt, "DELETE", records("api_keys")+"/"+key.ID, nil, status)
 	})
@@ -97,8 +94,6 @@ func testInvitationAccess(t *testing.T, h *authzFixture) {
 		t.Fatal(err)
 	}
 	h.each(t, func(t *testing.T, a actor) {
-		// The invitee follows a secret link without directory access. Only the
-		// Go issuer can create an invitation and return its unhashed token.
 		h.list(t, a.jwt, records("invitations"), invite.ID, a == h.admin)
 		h.view(t, a.jwt, records("invitations"), invite.ID, a == h.admin)
 		h.check(t, a.key, "GET", "/api/invitations/"+invite.Token, nil, 200)

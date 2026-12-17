@@ -30,7 +30,6 @@ func (s *Service) List(userID string) ([]*core.Record, error) {
 	return recs, err
 }
 
-// Match sessions.listRule even for reads: only PocketBase's viewRule serves public links.
 func (s *Service) Owned(id, userID string) (*core.Record, error) {
 	rec, err := s.app.FindRecordById("sessions", id)
 	if errors.Is(err, sql.ErrNoRows) || (err == nil && rec.GetString("user") != userID) {

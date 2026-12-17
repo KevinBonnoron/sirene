@@ -81,7 +81,6 @@ func intPtr(f *float64) *int {
 
 func registerInferenceServers(p *router.RouterGroup[*core.RequestEvent], d *Deps) {
 	s := p.Group("/inference-servers")
-	// inference_servers.listRule also serves model availability to non-admins, unlike fleet management.
 	s.Bind(auth.RequireAdmin())
 
 	s.GET("", func(e *core.RequestEvent) error {

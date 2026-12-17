@@ -10,8 +10,6 @@ func testSettingAccess(t *testing.T, h *authzFixture) {
 		h.list(t, a.jwt, records("settings"), setting.Id, own)
 		h.list(t, a.key, "/api/app-settings", key, own)
 
-		// Go addresses a key in the caller's namespace, not a row ID. A successful
-		// upsert or delete by another user must leave the owner's value intact.
 		body := map[string]any{"key": key, "value": "changed"}
 		update, remove := 404, 404
 		if own {
@@ -40,8 +38,7 @@ func testServerAccess(t *testing.T, h *authzFixture) {
 		"name": "Worker", "url": "https://worker.example.com", "lastHealth": map[string]any{"status": "offline"},
 	})
 	h.each(t, func(t *testing.T, a actor) {
-		// The model picker reads server availability through PocketBase. Fleet
-		// administration, including its Go list, is restricted to the admin.
+		// The model picker needs worker availability even for non-admins.
 		h.list(t, a.jwt, records("inference_servers"), srv.Id, true)
 		if a == h.admin {
 			h.list(t, a.key, "/api/inference-servers", srv.Id, true)

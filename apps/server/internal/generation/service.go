@@ -111,6 +111,7 @@ func (s *Service) Wait(timeout time.Duration) {
 	}
 }
 
+// Go history stays personal. The admin branch of generations.listRule is for the per-server dashboard.
 func (s *Service) List(userID, voice, model string) ([]*core.Record, error) {
 	parts := []string{"user = {:userId}"}
 	params := dbx.Params{"userId": userID}
@@ -129,6 +130,7 @@ func (s *Service) List(userID, voice, model string) ([]*core.Record, error) {
 	return recs, err
 }
 
+// Match generations.deleteRule even for reads: viewRule also serves shared audio and admin expansions.
 func (s *Service) Owned(id, userID string) (*core.Record, error) {
 	rec, err := s.app.FindRecordById("generations", id)
 	if errors.Is(err, sql.ErrNoRows) || (err == nil && rec.GetString("user") != userID) {

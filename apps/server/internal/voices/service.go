@@ -43,7 +43,8 @@ func (s *Service) List(userID string) ([]*core.Record, error) {
 	return recs, err
 }
 
-// Missing and foreign private voices are indistinguishable so ids cannot be probed.
+// Match voices.listRule and voice_samples.listRule, not the extra admin
+// access in voices.viewRule used to expand a generation on the dashboard.
 func (s *Service) Readable(id, userID string) (*core.Record, error) {
 	rec, err := s.app.FindRecordById("voices", id)
 	if errors.Is(err, sql.ErrNoRows) || (err == nil && rec.GetString("user") != userID && !rec.GetBool("public")) {

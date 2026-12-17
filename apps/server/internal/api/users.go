@@ -12,8 +12,8 @@ import (
 	"github.com/KevinBonnoron/sirene/apps/server/internal/auth"
 )
 
-// Reading an account is a collection rule; deleting one is not, because what it owns has
-// to go first and in order.
+// users.listRule and manageRule open the directory to admins, but deleteRule
+// is self-only. Deleting another account requires ordered cleanup here.
 func registerUsers(p *router.RouterGroup[*core.RequestEvent]) {
 	u := p.Group("/users")
 	u.Bind(auth.RequireAdmin())

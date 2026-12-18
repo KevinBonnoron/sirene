@@ -1,6 +1,6 @@
 {
   "name": "sirene",
-  "version": "0.0.2",
+  "version": "0.1.0",
   "private": true,
   "description": "Self-hosted multi-backend text-to-speech platform with voice cloning and a modern web UI",
   "author": "Kevin Bonnoron",

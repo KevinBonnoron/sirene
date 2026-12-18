@@ -103,7 +103,7 @@ Frees GPU memory by unloading the specified model.
 POST /transcribe
 ```
 
-**Body:** `multipart/form-data` with `audio` file.
+**Body:** `multipart/form-data` with an `audio` file and `model_path`, the installed Whisper model ID (e.g. `whisper-tiny`).
 
 **Response:**
 

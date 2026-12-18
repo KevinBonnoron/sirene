@@ -47,7 +47,7 @@ _REGISTRY: dict[str, BackendDeps] = {
         packages=["onnxruntime>=1.20.0"],
     ),
     "kokoro": BackendDeps(
-        check_modules=["onnxruntime", "misaki.en"],
+        check_modules=["onnxruntime", "misaki.en", "spacy", "num2words"],
         packages=["onnxruntime>=1.20.0", "misaki[en,zh]>=0.7.0"],
     ),
     # torch in check_modules so a partial install (wrapper importable, native deps broken) reads as not installed.
@@ -56,7 +56,7 @@ _REGISTRY: dict[str, BackendDeps] = {
         packages=[*_TORCH, _TRANSFORMERS, "qwen-tts>=0.1.0"],
         extra_index_url=_TORCH_CPU_INDEX,
     ),
-    "f5-tts": BackendDeps(
+    "f5tts": BackendDeps(
         check_modules=["torch", "torchaudio", "f5_tts"],
         packages=[
             *_TORCH,
@@ -69,7 +69,7 @@ _REGISTRY: dict[str, BackendDeps] = {
         extra_index_url=_TORCH_CPU_INDEX,
     ),
     "cosyvoice": BackendDeps(
-        check_modules=["torch", "torchaudio", "cosyvoice"],
+        check_modules=["torch", "torchaudio", "cosyvoice", "matcha", "cosyvoice.cli"],
         packages=[
             *_TORCH,
             "cosyvoice>=0.0.8",
@@ -244,7 +244,7 @@ async def _run_pip(*args: str) -> None:
     cmd = [sys.executable, "-m", "pip", *args]
     packages_dir = os.environ.get("PACKAGES_DIR")
     if packages_dir and args and args[0] == "install":
-        cmd[3:3] = ["--target", packages_dir, "--upgrade"]
+        cmd += ["--target", packages_dir, "--upgrade"]
     proc = await asyncio.create_subprocess_exec(
         *cmd,
         stdout=asyncio.subprocess.DEVNULL,
@@ -267,7 +267,7 @@ async def _install_chatterbox_extras() -> None:
 
 
 async def _install_cosyvoice_extras() -> None:
-    site_pkg = Path(sysconfig.get_path("purelib"))
+    site_pkg = Path(os.environ.get("PACKAGES_DIR") or sysconfig.get_path("purelib"))
     tmpdir = tempfile.mkdtemp()
     try:
         proc = await asyncio.create_subprocess_exec(
@@ -281,7 +281,8 @@ async def _install_cosyvoice_extras() -> None:
             stdout=asyncio.subprocess.DEVNULL,
             stderr=asyncio.subprocess.DEVNULL,
         )
-        await proc.communicate()
+        if await proc.wait() != 0:
+            raise RuntimeError("Could not download CosyVoice and Matcha-TTS")
 
         for src, dst in [
             (Path(tmpdir) / "cosyvoice", site_pkg / "cosyvoice"),
@@ -290,9 +291,7 @@ async def _install_cosyvoice_extras() -> None:
                 site_pkg / "matcha",
             ),
         ]:
-            if src.exists():
-                dst.mkdir(exist_ok=True)
-                shutil.copytree(src, dst, dirs_exist_ok=True)
+            shutil.copytree(src, dst, dirs_exist_ok=True)
     finally:
         shutil.rmtree(tmpdir, ignore_errors=True)
 

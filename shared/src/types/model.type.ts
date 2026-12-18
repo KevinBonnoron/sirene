@@ -16,6 +16,7 @@ export interface CatalogModel {
   backendDescription: string;
   description: string;
   repo: string;
+  revisions?: Record<string, string>;
   files: CatalogFile[];
   size: number;
   types: CatalogModelType[];

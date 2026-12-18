@@ -587,7 +587,7 @@ func (c *Client) Transcribe(ctx context.Context, audio io.Reader, filename, cont
 			if err := mw.WriteField("model_path", modelPath); err != nil {
 				return err
 			}
-			w, err := createFilePart(mw, "file", filename, contentType)
+			w, err := createFilePart(mw, "audio", filename, contentType)
 			if err != nil {
 				return err
 			}

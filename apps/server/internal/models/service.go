@@ -343,7 +343,11 @@ func (s *Service) runDownload(jobID string, m catalog.Model, rec *core.Record, h
 		if f.RemotePath != "" {
 			remote = f.RemotePath
 		}
-		files = append(files, inference.PullFile{URL: hfBase + "/" + repo + "/resolve/main/" + remote, Path: f.Path})
+		revision := m.Revisions[repo]
+		if revision == "" {
+			revision = "main"
+		}
+		files = append(files, inference.PullFile{URL: hfBase + "/" + repo + "/resolve/" + revision + "/" + remote, Path: f.Path})
 	}
 	req := inference.PullRequest{Backend: m.Backend, ModelID: m.ID, Files: files, TotalSize: m.Size}
 	if hfToken != "" {
